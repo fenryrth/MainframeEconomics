@@ -23,12 +23,17 @@ export function book(world: World, order: Order) {
   // Stage all changes, including both journal entries, before publishing them.
   const w = structuredClone(world)
   const { actor, company, truckId, offerId } = order
-  if (actor !== 'player' || company !== 'nord' || w.nordShares.player <= 50) {
+  const authorized = (company === 'nord' && actor === 'player' && w.nordShares.player > 50) ||
+    (company === 'west' && actor === 'households' && (w.market?.westShares.households ?? 0) > 50)
+  if (!authorized) {
     throw Error('No authority for this company')
   }
   const offer = w.offers.find(o => o.id === offerId)
   const truck = w.trucks.find(t => t.id === truckId)
-  if (!offer || offer.status !== 'open') throw Error('Contract unavailable')
+  if (!offer || offer.status !== 'open') {
+    const winner = [...w.trips, ...w.receipts].find(t => t.offerId === offerId)
+    throw Error(winner ? 'Contract taken by ' + winner.company.toUpperCase() + ' FREIGHT' : 'Contract unavailable')
+  }
   if (!truck || truck.busy || truck.owner !== company || truck.location !== offer.origin) {
     throw Error('Truck unavailable')
   }

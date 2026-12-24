@@ -21,6 +21,7 @@ export function newWorld(scenario: 'freight' | 'campaign' = 'freight') {
   const lots: Lot[] = (['odense', 'aalborg'] as const).map(owner => ({
     id: 'grain-' + owner, owner, location: 'aarhus', product: 'grain', kg: 10_000,
   }))
+  const truck = { id: 'truck-01', owner: 'nord', location: 'aarhus', capacityKg: 10_000, busy: false }
   return {
     day: firstDay,
     scenario,
@@ -28,11 +29,11 @@ export function newWorld(scenario: 'freight' | 'campaign' = 'freight') {
     randomPosition: 0,
     nextId: 1,
     cash: { ...opening, ...(scenario === 'campaign' ? capital : {}) },
-    market: scenario === 'campaign' ? { nextHarvest: firstDay, goods: [] as GoodsEntry[] } : undefined,
+    market: scenario === 'campaign' ? { westShares: { households: 100 }, nextHarvest: firstDay, goods: [] as GoodsEntry[] } : undefined,
     holds: [] as Entry[],
     ledger: [] as Entry[],
     nordShares: { player: 100 },
-    trucks: [{ id: 'truck-01', owner: 'nord', location: 'aarhus', capacityKg: 10_000, busy: false }],
+    trucks: scenario === 'campaign' ? [truck, { ...truck, id: 'west-01', owner: 'west' }] : [truck],
     lots,
     offers: initialOffers(),
     trips: [] as Trip[],

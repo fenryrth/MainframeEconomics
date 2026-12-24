@@ -1,8 +1,8 @@
 # Næste arbejdspunkt
 
 - **Næste** · [C06](docs/tasks/C.md#c06)
-- **Færdigt** · C05 – Nye bud efter lagerbehov og betalingsevne i kampagnen.
-- **Første handling** · Opret en selvstændig konkurrent med synlig frist og samme bookingregler.
-- **Seneste test** · Typecheck, 8 målrettede test og npm run browser. To Odense-ture gav 2.460 DKK. Kontrolleret budgrundlag i vindue mod 09 ved 1280 × 720 og 1600 × 1360.
-- **Åbne deltrin eller blokeringer** · Ingen. Budrammer og mål på 20 t står i src/data/campaign.ts.
+- **Færdigt** · C06a – West Freight med egen kasse, ejer og bil.
+- **Første handling** · Tilføj automatisk valg efter fristen og vis hvem der vandt.
+- **Seneste test** · Typecheck og 5 målrettede test af ejer, bil, løn, afregning og kredsløb.
+- **Åbne deltrin eller blokeringer** · C06b – test automatisk konkurrence, synlig frist og genoptagelse.
 - **Næste spilbare mål** · C06 giver konkurrence om turene.

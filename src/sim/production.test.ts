@@ -44,7 +44,7 @@ test('one full paid cycle reconciles money, grain and flour', () => {
   advanceDay(w)
   expect(w.market!.goods.map(g => g.type)).toEqual(['harvest','purchase','mill','sale','consume'])
   expect(w.lots).toEqual(newWorld().lots)
-  expect(w.cash).toEqual({ player: 500000, farm: 102000, households: 470000,
+  expect(w.cash).toEqual({ player: 500000, west: 200000, farm: 102000, households: 470000,
     nord: 223000, odense: 405000, aalborg: 400000 })
 })
 
