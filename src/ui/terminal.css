@@ -1,0 +1,91 @@
+:root {
+  --black: #040C08;
+  --green: #64EE9A;
+  --rule: #205C39;
+  --amber: #D5CD8E;
+  --alert: #F15B50;
+  --unit: min(1vw, 1.17647dvh);
+  color: var(--green);
+  background: var(--black);
+  font-family: "DejaVu Sans Mono", monospace;
+}
+* { box-sizing: border-box }
+body { margin: 0 }
+body:not(.plain) {
+  background: repeating-linear-gradient(#205C3926 0 2px, transparent 3px 1vw);
+}
+button {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+}
+button:hover { text-decoration: underline }
+button:focus { background: var(--green); color: var(--black); outline: none }
+button[aria-disabled=true] { cursor: help }
+.menu, .title {
+  display: grid;
+  min-height: 100dvh;
+  padding-inline: 2.5vw;
+  font-size: max(15px, 2.25 * var(--unit));
+}
+.menu { grid-template-rows: 7.8dvh 22.8dvh 29.4dvh auto 10.7dvh }
+.menu header, .menu footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1ch;
+}
+.menu header { border-bottom: max(2px, .25vw) solid var(--rule) }
+.menu small { font-size: max(14px, 2 * var(--unit)); text-align: right }
+.menu footer {
+  border-top: max(2px, .25vw) solid var(--rule);
+  padding: 0 .5vw 1.5dvh 1.25vw;
+}
+.menu footer button { white-space: pre; font-size: 1.111em; padding: 0 }
+.boot { line-height: 1.445; padding: 2.35dvh 1.25vw }
+h1 {
+  margin: 0;
+  text-align: center;
+  font-size: calc(10.25 * var(--unit));
+  line-height: .96;
+}
+h1 span {
+  display: block;
+  font-size: .537em;
+  font-weight: normal;
+  letter-spacing: .27em;
+  text-indent: .27em;
+  margin-top: .24em;
+}
+.tagline {
+  color: var(--amber);
+  font-size: max(14px, 2 * var(--unit));
+  letter-spacing: .16em;
+  text-align: center;
+  margin: 1em 0;
+}
+.title { align-content: center; justify-items: center; gap: 2vh }
+.menu nav { width: min(100%, max(32ch, 51.5 * var(--unit))); margin: 0 auto }
+.menu nav button {
+  display: block;
+  width: 100%;
+  height: max(42px, 4.5 * var(--unit));
+  font-size: 1.111em;
+  text-align: left;
+  padding-left: 6%;
+}
+@media (max-height: 850px), (max-aspect-ratio: 1/1) {
+  .boot div:nth-child(n+3) { display: none }
+  .menu { grid-template-rows: minmax(48px, 9dvh) auto auto auto minmax(58px, 11dvh) }
+  .menu > div, nav { align-self: center }
+  .menu nav button { font-size: max(18px, 2.5 * var(--unit)); height: max(42px, 6.6dvh) }
+}
+@media (max-width: 580px), (max-height: 550px) {
+  .boot, .menu header small { display: none }
+  .menu { grid-template-rows: auto auto auto auto }
+  .menu nav button { font-size: 16px }
+  .menu footer { flex-wrap: wrap; padding: 10px 0 }
+}
