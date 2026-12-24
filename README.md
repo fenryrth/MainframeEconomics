@@ -83,3 +83,9 @@ Du bestemmer spillets retning. AI’en står for opsætning, kode, test, fejlfin
 Læs [spillets retning](docs/GAME.md), [designmanualen](docs/DESIGN.md), [økonomien med tal](docs/ECONOMY.md) eller [teknik og test](docs/TECH.md) efter behov.
 
 [GNU Affero General Public License v3](LICENSE)
+
+## Privat handel og priser
+
+Tryk P for at åbne porteføljen på pause. Hver mølle har 100 aktier. Husholdningerne har fra start 60 i hver. Gården har de øvrige 40 i Odense og forhandleren de øvrige 40 i Aalborg. Ordren gælder syv dage. BUY og SELL er set fra din privatkonto. En åben ordre låser aktier eller penge hos modparten.
+
+Startkorn er indskudt uden registreret købspris. Møllernes lagerværdi består af betalt korn, fragt og mølleløn pr. parti. Ved salg flyttes kostprisen til resultatet. Investorens vejledende pris i øre er mindst 100 og ellers 1.200 plus akkumuleret resultat i øre divideret med 200 plus frie kontanter efter gæld og fradrag af 400.000 øre divideret med 1.000. Begge tillæg afrundes ned. Møllerne har endnu ingen låneadgang. Kun gennemførte handler giver en kurs. P/E kræver en handel og positivt resultat over 365 hele dage.

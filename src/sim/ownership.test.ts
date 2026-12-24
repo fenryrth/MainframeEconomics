@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { newWorld } from './world'
 import { advanceDay, book } from './freight'
-import { millAccounts, validateShares } from './ownership'
+import { investorPrice, security, millAccounts, validateShares } from './ownership'
 import { restore, save } from './save'
 
 test('both registers reconcile at opening and after reload', () => {
@@ -25,4 +25,12 @@ test('inventory remains an asset until the related sale', () => {
   expect(millAccounts(w, 'odense')).toEqual({ revenue: 65000, expenses: 40000, inventory: 20000, profit: 25000 })
   deliver()
   expect(millAccounts(w, 'odense')).toMatchObject({ revenue: 130000, expenses: 100000, profit: 30000 })
+})
+
+test('weaker earnings and higher debt lower bids, orders are not prices', () => {
+  const w = newWorld('campaign')
+  expect(security(w, 'odense')).toMatchObject({ price: 1200, last: undefined, pe: undefined })
+  expect(investorPrice(-10000, 400000, 0)).toBeLessThan(1200)
+  expect(investorPrice(0, 400000, 100000)).toBeLessThan(1200)
+  expect(investorPrice(0, 300000, 0)).toBeLessThan(1200)
 })

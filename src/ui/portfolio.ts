@@ -1,5 +1,5 @@
 import { acceptListing } from '../sim/exchange'
-import { controls, millAccounts, mills } from '../sim/ownership'
+import { controls, millAccounts, mills, security } from '../sim/ownership'
 import type { World } from '../sim/world'
 import { date, money } from './format'
 
@@ -27,6 +27,14 @@ export function portfolio(dialog: HTMLDialogElement, w: World, refresh: () => vo
     <h3>MILL ACCOUNTS · SINCE OPENING</h3>
     <table><thead><tr><th>MILL</th><th>REVENUE</th><th>COST</th><th>STOCK</th><th>PROFIT</th></tr></thead>
       <tbody>${stats.join('')}</tbody></table>
+    ${mills.map(mill => {
+      const { cash, debt, price, trades, last, pe } = security(w, mill)
+      return `<details class="history"><summary>${mill.toUpperCase()} · LAST ${last ? money(last.price) + ' · ' + date(last.day) : 'UNKNOWN'}</summary>
+        FREE ${money(cash)} · DEBT ${money(debt)} · INDICATION ${money(price)}
+        ${pe === undefined ? '' : '<div>P/E · 365 DAYS · ' + pe.toFixed(2) + '</div>'}
+        ${trades.map(t => `<div>${date(t.day)} · ${t.count} × ${money(t.price)} · ${t.seller.toUpperCase()} → ${t.buyer.toUpperCase()}</div>`).join('')}
+        </details>`
+    }).join('')}
     <h3>HOUSEHOLDS · OPEN ORDERS</h3>
     ${market.orders.map(o => {
       const total = o.count * o.price

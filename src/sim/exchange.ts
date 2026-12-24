@@ -1,6 +1,6 @@
 import { lastDay, nextDay } from './calendar'
 import { available, pay } from './ledger'
-import { mills, validateShares } from './ownership'
+import { investorPrice, millAccounts, mills, validateShares } from './ownership'
 import type { Actor, Mill, World } from './world'
 
 export interface Listing {
@@ -39,7 +39,7 @@ export function updateExchange(w: World) {
   if (w.day === lastDay) return
   for (const mill of mills) {
     const owner = 'households'
-    const price = 1200
+    const price = investorPrice(millAccounts(w, mill).profit, available(w, mill), 0)
     const count = 10
     for (const side of ['ask', 'bid'] as const) {
       if (market.orders.some(o => o.mill === mill && o.side === side)) continue
