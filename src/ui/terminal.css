@@ -178,3 +178,7 @@ dd { text-align: right }
 #management select { margin: .4em 0 }
 .spend { display: block; color: var(--amber); padding: .5em 0; font-size: .92em }
 .workspace input[type=checkbox] { width: 1em; height: 1em; accent-color: var(--green) }
+.report header { justify-content: space-between }
+.report section { font-size: .9em; line-height: 1.5 }
+.report h3 { font-size: 1em; margin: .5em 0; border-bottom: 2px solid var(--rule) }
+.report strong, .report [role=status] { color: var(--amber) }

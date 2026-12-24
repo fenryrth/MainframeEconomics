@@ -67,3 +67,17 @@ test.each([
   expect(w).toEqual({ ...delivered, day: w.day })
   reject(w, { offerId: 'offer-' + mill })
 })
+
+test('arrival on the final day happens once and no trip can cross 2050', () => {
+  const w = newWorld()
+  w.day = '2050-12-29'
+  book(w, order)
+  advanceDay(w)
+  advanceDay(w)
+  expect(w.receipts).toHaveLength(1)
+  expect(w.day).toBe('2050-12-31')
+  const final = structuredClone(w)
+  advanceDay(w)
+  expect(w).toEqual(final)
+  reject(w, { offerId: 'offer-aalborg' })
+})

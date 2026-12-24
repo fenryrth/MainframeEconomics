@@ -1,3 +1,4 @@
+import { report } from '../ui/report'
 import { upgrade } from '../data/campaign'
 import { portfolio } from '../ui/portfolio'
 import { inDefault } from '../sim/loan'
@@ -45,12 +46,16 @@ function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
   const controls = root.querySelectorAll<HTMLButtonElement>('[data-speed]')
   const clock = new Clock(() => {
     advanceDay(world)
-    render()
     return world.day !== lastDay
   })
 
   let previousOffers: typeof world.offers | undefined
   function render() {
+    if (world.day === lastDay) {
+      stop()
+      report(root, world, () => start(newWorld(world.scenario)), menu, saveGame)
+      return
+    }
     // Booking and delivery publish new arrays. Clock ticks should preserve keyboard focus.
     if (previousOffers !== world.offers) {
       previousOffers = world.offers
@@ -77,7 +82,11 @@ function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
   }
   const visibility = () => change(clock.paused)
   document.addEventListener('visibilitychange', visibility)
-  const timer = window.setInterval(() => clock.tick(), 25)
+  const timer = window.setInterval(() => {
+    const before = world.day
+    clock.tick()
+    if (world.day !== before) render()
+  }, 25)
   pause.onclick = () => change(!clock.paused)
   controls.forEach(button => button.onclick = () => change(clock.paused, +button.dataset.speed!))
   const personal = root.querySelector<HTMLButtonElement>('#private-menu')!
@@ -98,19 +107,22 @@ function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
   marketButton.hidden = !world.market
   marketButton.onclick = () => showMarket(root.querySelector("dialog")!, world)
   const saveButton = root.querySelector<HTMLButtonElement>('#save')!
-  saveButton.onclick = () => {
-    const status = root.querySelector<HTMLElement>('#save-status')!
+  function saveGame() {
     try {
       const raw = storeLocal(world, previousSave)
       if (raw) previousSave = raw
-      status.textContent = raw ? 'SAVED · ' + date(world.day) : 'SAVE CANCELLED'
+      return raw ? 'SAVED · ' + date(world.day) : 'SAVE CANCELLED'
     } catch {
-      status.textContent = 'SAVE FAILED'
+      return 'SAVE FAILED'
     }
   }
-  back.onclick = () => {
+  saveButton.onclick = () => { root.querySelector('#save-status')!.textContent = saveGame() }
+  function stop() {
     clearInterval(timer)
     document.removeEventListener('visibilitychange', visibility)
+  }
+  back.onclick = () => {
+    stop()
     menu()
   }
   root.onkeydown = event => {
@@ -137,6 +149,7 @@ function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
     event.preventDefault()
   }
   render()
+  if (world.day === lastDay) return
   const initial = root.querySelector<HTMLButtonElement>('tbody button:enabled')
   if (initial) initial.focus()
   else pause.focus()

@@ -6,7 +6,7 @@ export function wealth(w: World) {
   const market = w.market!
   const nordEquity = accounts(w, w.day.slice(0,7)).equity
   const nord = Math.floor(Math.max(0, nordEquity) * w.nordShares.player / 100)
-  const stakes = mills.map(mill => {
+  const stakes = (market ? mills : []).map(mill => {
     const { holders, issued } = market.books[mill]
     const shares = holders.player ?? 0
     const trade = market.trades.filter(t => t.mill === mill).at(-1)

@@ -1,8 +1,8 @@
 # Næste arbejdspunkt
 
-- **Næste** · [F05](docs/tasks/F.md#f05)
-- **Færdigt** · F04d – Frivilligt udbytte og privat forbrug ved automatisk drift.
-- **Første handling** · Vis slutrapport den 31. december 2050 og genåbn afsluttede spil på rapporten.
-- **Seneste test** · Typecheck, 3 bookingtest og npm run campaign med 3 seeds, to driftsformer, gentagelser og genindlæsning. 36 Nord-ture i 2050 ved minimum 90 DKK med tilvalg. Chromium 1280 × 720 og 1600 × 1360 mod 09, tilvalg og genoptagelse.
-- **Åbne deltrin eller blokeringer** · Ingen. Prøvevalg, risiko og målinger står i docs/CAMPAIGN.md.
+- **Næste** · [F06](docs/tasks/F.md#f06)
+- **Færdigt** · F05 – Slutrapport med ejerskab, gæld, udbytte, tidslinje og ny start.
+- **Første handling** · Byg terminalens startskærm efter 01 samt systemindstillinger og scenarie.
+- **Seneste test** · Typecheck og 6 målrettede test af slutdato, formue og fragt. Chromium ved 1280 × 720 og 1600 × 1360 mod 09. Sidste dag, gem, genoptag på rapport og ny start.
+- **Åbne deltrin eller blokeringer** · F06a – titel og CRT. F06b – scenarier og præferencer.
 - **Næste spilbare mål** · F07 giver en prøvbar udgave.
