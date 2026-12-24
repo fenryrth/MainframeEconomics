@@ -2,31 +2,46 @@ import { purchase } from '../sim/fleet'
 import { truckLoan, truckPrice } from '../data/campaign'
 import { borrow, schedule, repayArrears } from '../sim/loan'
 import { firstDay } from '../sim/calendar'
-import { statement } from '../sim/statement'
+import { accounts } from '../sim/statement'
 import type { World } from '../sim/world'
 import { date, money } from './format'
 
 export function showAccounts(dialog: HTMLDialogElement, w: World, refresh: () => void) {
   const current = w.day.slice(0, 7)
   let month = current
-  dialog.className = 'market'
+  dialog.className = 'market books'
   function render() {
-    const report = statement(w, month)
+    const report = accounts(w, month)
     dialog.innerHTML = `
       <h2 id="terms">NORD FREIGHT · ACCOUNTS · ${month}</h2>
       <button id="prev" ${month === firstDay.slice(0,7) ? 'disabled' : ''}>[←] PREV</button>
       <button id="next" ${month === current ? 'disabled' : ''}>[→] NEXT</button>
+      <span>${report.closed ? 'CLOSED' : 'TO DATE'}</span>
+      <div class="columns"><div>
+      <h3>CASH FLOW</h3>
       <dl>
         <dt>OPENING CASH</dt><dd>${money(report.openingCash)}</dd>
         <dt>IN</dt><dd>${money(report.incoming)}</dd>
         <dt>OUT</dt><dd>${money(report.outgoing)}</dd>
         <dt>CLOSING CASH</dt><dd>${money(report.closingCash)}</dd>
+        <dt>NET CASH FLOW</dt><dd>${money(report.cashFlow)}</dd>
       </dl>
+      <h3>BALANCE</h3>
+      <dl>
+        <dt>TRUCKS</dt><dd>${money(report.trucks)}</dd>
+        <dt>ASSETS</dt><dd>${money(report.assets)}</dd>
+        <dt>LIABILITIES</dt><dd>${money(report.liabilities)}</dd>
+        <dt>EQUITY</dt><dd>${money(report.equity)}</dd>
+      </dl></div><div>
+      <h3>PROFIT AND LOSS</h3>
       <dl>
         <dt>FREIGHT INCOME</dt><dd>${money(report.income)}</dd>
         <dt>WAGES</dt><dd>${money(report.wages)}</dd>
         <dt>CONTRIBUTION</dt><dd>${money(report.contribution)}</dd>
-      </dl>
+        <dt>INTEREST</dt><dd>${money(report.interest)}</dd>
+        <dt>DEPRECIATION</dt><dd>${money(report.depreciation)}</dd>
+        <dt>RESULT</dt><dd>${money(report.result)}</dd>
+      </dl></div></div>
       ${w.market && month === current ? loanPanel(w) : ''}
       ${month === current && w.trucks.some(t => t.owner === 'dealer' && t.id === 'truck-02') ?
         `<details><summary>DEALER · TRUCK 02 · ${money(truckPrice)}</summary>

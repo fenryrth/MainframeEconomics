@@ -167,3 +167,9 @@ dd { text-align: right }
   .workspace dl { margin: .45em 0 }
   .workspace dialog:not(.market) { font-size: min(1.5vw, 2.55dvh) }
 }
+.books { width: min(94vw, 88ch) }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 4ch }
+.columns dl { margin: 0; padding: 0; border: 0 }
+.columns dd { margin: 0 }
+.columns dt:last-of-type, .columns dd:last-of-type { font-weight: bold; color: var(--green) }
+@media (max-width: 880px) { .columns { grid-template-columns: 1fr; gap: 0 } }

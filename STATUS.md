@@ -1,8 +1,8 @@
 # Næste arbejdspunkt
 
-- **Næste** · [D05](docs/tasks/D.md#d05)
-- **Færdigt** · D05a – Månedsafslutning med restværdi, gæld og resultat.
-- **Første handling** · Vis balance og likviditet side om side i månedsregnskabet.
-- **Seneste test** · Typecheck og 3 regnskabstest. Egenkapital afstemt mod periodernes resultat, renter og betalingsstrømme. Sidste øre og restværdi testet.
-- **Åbne deltrin eller blokeringer** · D05b – visning og browserkontrol. Åbningsværdi 2.500 DKK, rest 250 og løbetid 60 måneder.
-- **Næste spilbare mål** · D05 viser balance og afskrivninger.
+- **Næste** · [D06](docs/tasks/D.md#d06)
+- **Færdigt** · D05b – Balance, resultat og pengestrømme side om side.
+- **Første handling** · Vis advarsel om restancer og salg af ledig bil efter D06.
+- **Seneste test** · Typecheck og Chromium ved 1280 × 720 og 1600 × 1360 mod 09. Gennemgået lånefinansieret køb, afsluttet januar, 75 DKK i afskrivning og 4.425 DKK i egenkapital.
+- **Åbne deltrin eller blokeringer** · D06a – salg, varsler og genoptagelse. D06b – afvikling, kreditorbetaling og tab.
+- **Næste spilbare mål** · D06 giver handlemuligheder ved betalingskrise.
