@@ -1,3 +1,4 @@
+import { upgrade } from '../data/campaign'
 import { portfolio } from '../ui/portfolio'
 import { inDefault } from '../sim/loan'
 import { showAccounts } from '../ui/accounts'
@@ -30,7 +31,7 @@ function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
       ${speeds.map(s => `<button data-speed="${s}">[${s}×]</button>`).join('')}
       <span style="margin-left:auto" id="private"></span>
     </header>
-    <p><span id="company"></span> <span id="warning" role="alert"></span></p>
+    <p><span id="company"></span> <span id="warning" role="alert"></span><small id="news"></small></p>
     <section></section>
     <dialog aria-labelledby="terms"></dialog>
     <footer><button id="back">[ESC] MAIN MENU</button>
@@ -62,6 +63,9 @@ function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
     const warning = root.querySelector('#warning')!
     const message = world.market?.closure ? 'CLOSED · [A] SETTLEMENT' :
       inDefault(world) ? 'IN LIQUIDATION · NO NEW ORDERS' : late.length ? `! ${late.length} OVERDUE · [A] PAY OR SELL` : ''
+    const news = root.querySelector('#news')!
+    news.textContent = world.market && !world.market.closure && world.day.slice(0,7) === upgrade.release.slice(0,7)
+      ? ' · NEW 15 t TRUCK · [A] DEALER' : ''
     if (warning.textContent !== message) warning.textContent = message
     pause.textContent = world.day === lastDay ? 'END OF 2050' : clock.paused ? '|| PAUSED' : '> RUNNING'
     pause.disabled = world.day === lastDay
