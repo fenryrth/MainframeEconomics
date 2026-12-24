@@ -1,6 +1,23 @@
 # Visuel reference · Terminal 01
 
-De otte oplæg fra ejeren er beskrevet her, så skærmene kan bygges uden chatten. Mål er aflæst omtrentligt. Originalbillederne er ikke filer i denne mappe. Farvekoderne er fra designarket.
+## Billedguide
+
+Ejerens otte [originaler](design/references/) er den visuelle reference. Vælg den række, der passer til opgaven. Brug skærmens eget oplæg til placering og proportioner, designarket til farver og skrift og opgavebeskrivelsen til funktionalitet. Mål i brødteksten er omtrentlige.
+
+| Opgave | Åbn | Hvad skal du se efter? |
+| --- | --- | --- |
+| A02 · Hovedmenu | [08-main-menu-concept.png](design/references/08-main-menu-concept.png) | 1600 × 1360. Log, ordmærke, fem rækker, markering og statuslinje. |
+| F06 · Startskærm | [01-primary-logo.png](design/references/01-primary-logo.png) | 1600 × 1160. Hjørner, M med én streg, grøn markør og teksthierarki. |
+| Fælles tema og nye vinduer | [09-identity-overview.png](design/references/09-identity-overview.png) | 2160 × 2200. Farver, typografi og kontrast. Brug [arbejdsskærmen](#arbejdsskærm) til spillets tabeller. |
+| Bred signatur | [02-minimal-logo.png](design/references/02-minimal-logo.png) | 1600 × 620. Ravgul markør, skillelinje og BUILD CAPITAL. SHAPE HISTORY. |
+| Fritstående ordmærke | [03-transparent-wordmark.png](design/references/03-transparent-wordmark.png) | 1600 × 432. Gennemsigtig baggrund, to linjer og ravgul markør. |
+| Standardikon | [04-icon-green.png](design/references/04-icon-green.png) | 1024 × 1024. Grønt M på sort med to streger. |
+| Omvendt ikon | [05-icon-inverted.png](design/references/05-icon-inverted.png) | 1024 × 1024. Sort M på grøn flade. |
+| Fritstående ikon | [07-icon-transparent.png](design/references/07-icon-transparent.png) | 1024 × 1024. Grønt M på gennemsigtig baggrund. |
+
+Byg menuer, log og status som levende tekst og betjeningselementer. Hold hele skærmbilleder og designarket ude af spillets brugerflade. Hvis du genbruger et enkelt ikon eller ordmærke, så kopiér den valgte variant til spillets egne billedfiler. Bevar proportioner, gennemsigtighed og originalfiler.
+
+Ved visuel kontrol skal du sammenligne skærmbilledet med oplægget ved dets oprindelige mål. Se især på afstande, bogstavbredde, markering og kontrast. Tjek derefter at alle valg kan nås ved 1280 × 720. Prioritér læsbarhed og synligt fokus, når vinduet bliver mindre.
 
 ## Farver og skrift
 
@@ -16,16 +33,9 @@ DejaVu Sans Mono som førstevalg, derefter lokal monospace. Normal vægt til dat
 
 ## Identitet og ikoner
 
-1. **Startskærm, 1600 × 1160** · Fire åbne grønne hjørner 45 px fra kanten. Centrer SYSTEM ONLINE, dobbelt M med én understregning, MAINFRAME i fed, ECONOMICS med stor bogstavafstand og grøn blokmarkør. Under en tynd streg står GLOBAL ECONOMIC SIMULATION i ravgul og THE MARKET AWAITS YOUR COMMAND. i grøn. Spring over med klik, Enter eller Escape.
-2. **Bred signatur, 1600 × 620** · MAINFRAME over ECONOMICS, ravgul markør til højre. Under en streg står BUILD CAPITAL. SHAPE HISTORY.
-3. **Fritstående ordmærke, 1600 × 432** · Samme to linjer og ravgul markør uden slogan og baggrundsmønster.
-4. **Standardikon** · Grønt M på sort med to grønne understregninger.
-5. **Omvendt ikon** · Sort symbol og streger på grøn flade.
-6. **Fritstående ikon** · Grønt symbol og streger uden baggrundsflade.
-7. **Menu** · Se målene nedenfor.
-8. **Designark** · Samler ovenstående, farver, skrift og en ekstra ravgul ikonvariant på sort.
+**Startskærm, 1600 × 1160** · Fire åbne grønne hjørner 45 px fra kanten. Centrer SYSTEM ONLINE, dobbelt M med én understregning, MAINFRAME i fed, ECONOMICS med stor bogstavafstand og grøn blokmarkør. Under en tynd streg står GLOBAL ECONOMIC SIMULATION i ravgul og THE MARKET AWAITS YOUR COMMAND. i grøn. Spring over med klik, Enter eller Escape.
 
-Mærkets geometri på 1024 × 1024. Brug rette linjer, spejling om x = 512 og flade ender. Forbind punkterne i hver række og luk omridset. Punkter er angivet som x,y.
+Hvis der kræves en vektorudgave, er dette en tilnærmelse til ikonets geometri på 1024 × 1024. Kontrollér resultatet mod den valgte ikonvariant. Brug rette linjer, spejling om x = 512 og flade ender. Forbind punkterne i hver række og luk omridset. Punkter er angivet som x,y.
 
 ```text
 Ydre M   82,676  82,82  261,82  512,410  763,82  942,82  942,676
