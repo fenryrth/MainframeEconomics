@@ -13,7 +13,7 @@ export interface Lot {
   id: string
   owner: Actor
   location: string
-  product: 'grain'
+  product: 'grain' | 'flour'
   kg: number
 }
 

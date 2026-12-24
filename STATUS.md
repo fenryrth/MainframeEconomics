@@ -1,8 +1,8 @@
 # Næste arbejdspunkt
 
-- **Næste** · [C04](docs/tasks/C.md#c04)
-- **Færdigt** · C03 – Kampagnens gård, lønnet høst og møllernes køb i Aarhus.
-- **Første handling** · Omdan leveret korn og bogfør husholdningernes køb og forbrug.
-- **Seneste test** · Typecheck og npm test -- production save (4 bestået). Høstinterval, køb, ejerskab, manglende penge og genoptagelse.
-- **Åbne deltrin eller blokeringer** · Ingen. Gården starter med 1.000 DKK og høster tidligst hver tredje dag, ét usolgt parti ad gangen.
+- **Næste** · [C05](docs/tasks/C.md#c05)
+- **Færdigt** · C04 – Mølleløn, melproduktion, salg og forbrug.
+- **Første handling** · Dan nye fragtbud ud fra mangel og disponible penge. Lad NEW starte kampagnen.
+- **Seneste test** · Typecheck og npm test -- production (4 bestået). Betalt kredsløb giver 20, 230 og 50 DKK i overskud og 300 DKK i nettoudgift. Ingen forarbejdning før levering. Usælgeligt mel bevares.
+- **Åbne deltrin eller blokeringer** · Ingen.
 - **Næste spilbare mål** · C05 starter kampagnens gentagne tilbud.

@@ -1,4 +1,4 @@
-import { field } from '../data/campaign'
+import { field, millWage, flourPrice } from '../data/campaign'
 import { nextDay } from './calendar'
 import { available, pay } from './ledger'
 import type { World, Mill } from './world'
@@ -8,7 +8,7 @@ export interface GoodsEntry {
   ref: string
   lotId: string
   kg: number
-  type: 'harvest' | 'purchase'
+  type: 'harvest' | 'purchase' | 'mill' | 'sale' | 'consume'
   from: string
   to: string
 }
@@ -35,4 +35,35 @@ export function buyGrain(w: World, mill: Mill) {
   lot.owner = mill
   w.market.goods.push({ day: w.day, ref, lotId: lot.id, kg: lot.kg, type: 'purchase', from: 'farm', to: mill })
   return lot
+}
+
+// A lot keeps its ID through the 1:1 conversion. Consumption removes it
+// from stock, while the journal records the full quantity and counterparties.
+export function processGrain(w: World, mill: Mill) {
+  if (!w.market) return
+  const grain = w.lots.find(l => l.owner === mill && l.location === mill &&
+    l.product === 'grain' && l.kg === field.kg)
+  if (grain && available(w, mill) >= millWage) {
+    const ref = 'mill-' + grain.id
+    pay(w, { from: mill, to: 'households', ore: millWage, ref })
+    grain.product = 'flour'
+    w.market.goods.push({ day: w.day, ref, lotId: grain.id, kg: grain.kg,
+      type: 'mill', from: 'grain', to: 'flour' })
+  }
+  const flour = w.lots.find(l => l.owner === mill && l.location === mill && l.product === 'flour')
+  if (!flour || available(w, 'households') < flourPrice) return
+  const ref = 'sale-' + flour.id
+  pay(w, { from: 'households', to: mill, ore: flourPrice, ref })
+  flour.owner = 'households'
+  const goods = { day: w.day, ref, lotId: flour.id, kg: flour.kg }
+  w.market.goods.push({ ...goods, type: 'sale', from: mill, to: 'households' })
+  w.lots.splice(w.lots.indexOf(flour), 1)
+  w.market.goods.push({ ...goods, type: 'consume', from: 'households', to: 'consumption' })
+}
+
+export function production(w: World) {
+  if (!w.market) return
+  harvest(w)
+  processGrain(w, 'odense')
+  processGrain(w, 'aalborg')
 }
