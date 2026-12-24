@@ -9,7 +9,8 @@
     "test": "vitest run",
     "build": "vite build",
     "check": "npm run typecheck && npm test && npm run build",
-    "browser": "npm run build && node tests/browser.mjs"
+    "browser": "npm run build && node tests/browser.mjs",
+    "campaign": "node tests/campaign.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",

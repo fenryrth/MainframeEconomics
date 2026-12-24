@@ -1,0 +1,14 @@
+# Kampagneprøve 1950–2050
+
+`npm run campaign` kører seed 1950, 1951 og 1952 med og uden automatisk booking ved 110 DKK pr. dag. Seed forskyder første høst efter resten ved division med tre. Hver variant køres to gange. Prøven afstemmer dagligt penge, korn, mel, ejerbøger, biler og reservationer. Årstal, slutbeholdninger og målinger skrives i test-results.
+
+## F03 · Før balancering
+
+Alle seks par gentog samme sluttilstand. Ingen afstemningsfejl. Der var ingen aktive ture ved afslutning. Efterspørgslen standsede, da en husholdning skulle betale 650 DKK for et helt parti, mens selskaber opsparede pengene.
+
+| Drift | Sidste fragt | Ture | Husholdninger | Gård | Nord | Ledige dage i træk | Gemte byte | Sekunder pr. kørselspar |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Passiv | 6. januar 1953 | 275 | 590 | 9.760 | 2.000 | 35.788 | 498.324 | 47,30–50,31 |
+| Automatisk | 6. februar 1951 | 67 | 600 | 3.160 | 7.290 | 36.488 | 121.885 | 11,62–11,99 |
+
+Beløb i DKK. Slutresultaterne var ens for de tre seeds. Aalborg brugte 750 DKK på et parti til en salgspris på 650 ved maksimal fragt. Gårdens avance og Nord Freights bidrag blev i kasserne.

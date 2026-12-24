@@ -23,7 +23,7 @@ export interface Lot {
   kg: number
 }
 
-export function newWorld(scenario: 'freight' | 'campaign' = 'freight') {
+export function newWorld(scenario: 'freight' | 'campaign' = 'freight', seed = 1950) {
   const lots: Lot[] = (['odense', 'aalborg'] as const).map(owner => ({
     id: 'grain-' + owner, owner, location: 'aarhus', product: 'grain', kg: 10_000,
   }))
@@ -31,7 +31,7 @@ export function newWorld(scenario: 'freight' | 'campaign' = 'freight') {
   const world = {
     day: firstDay,
     scenario,
-    seed: 1950,
+    seed,
     randomPosition: 0,
     nextId: 1,
     rules: [] as Rule[],
@@ -41,7 +41,7 @@ export function newWorld(scenario: 'freight' | 'campaign' = 'freight') {
       orders: [] as Listing[],
       trades: [] as Trade[],
       decisions: [] as (Decision | { day: string, position: number, issuer: Mill, limit: number })[],
-      closure: undefined as Closure | undefined, loan: undefined as Loan | undefined, westShares: { households: 100 }, nextHarvest: firstDay, goods: [] as GoodsEntry[] } : undefined,
+      closure: undefined as Closure | undefined, loan: undefined as Loan | undefined, westShares: { households: 100 }, nextHarvest: '1950-01-0' + (1 + seed % 3), goods: [] as GoodsEntry[] } : undefined,
     holds: [] as Entry[],
     ledger: [] as Entry[],
     nordShares: { player: 100 },

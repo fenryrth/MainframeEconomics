@@ -26,7 +26,8 @@ export function restore(raw: string): World {
   // trusted simulation if all balances, references and pending actions match.
   if (saved.scenario !== 'freight' && saved.scenario !== 'campaign') throw Error('Unknown scenario')
   validateShares(saved)
-  const w = newWorld(saved.scenario)
+  if (!Number.isSafeInteger(saved.seed) || saved.seed < 0) throw Error('Invalid seed')
+  const w = newWorld(saved.scenario, saved.seed)
   if (saved.scenario === 'freight' && !saved.rules) saved.rules = []
   const orders = [...saved.receipts, ...saved.trips].filter(t => t.company === 'nord')
   const automated = new Set(orders.filter(t => t.automatic).map(t => t.offerId))
