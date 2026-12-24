@@ -71,7 +71,10 @@ function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
   const accounts = root.querySelector<HTMLButtonElement>('#accounts')!
   accounts.onclick = () => {
     change(true)
-    showAccounts(root.querySelector('dialog')!, world, render)
+    showAccounts(root.querySelector('dialog')!, world, () => {
+      previousOffers = undefined
+      render()
+    })
   }
   const marketButton = root.querySelector<HTMLButtonElement>("#market")!
   marketButton.hidden = !world.market

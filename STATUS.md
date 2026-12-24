@@ -1,8 +1,8 @@
 # Næste arbejdspunkt
 
-- **Næste** · [D04](docs/tasks/D.md#d04)
-- **Færdigt** · D04a – Køb af forhandlerens bil og samtidige fragter.
-- **Første handling** · Vis køb i regnskabet og valg af lastbil ved booking.
-- **Seneste test** · Typecheck og 15 målrettede test. Én bil skifter ejer, dobbeltkøb afvist, begge ruter afregnet efter genoptagelse.
-- **Åbne deltrin eller blokeringer** · D04b – bekræft køb og test begge biler i browser. Forhandler har 5.000 DKK. Bilprisen er sat til 2.500 DKK.
-- **Næste spilbare mål** · D04 giver to samtidige fragter.
+- **Næste** · [D05](docs/tasks/D.md#d05)
+- **Færdigt** · D04b – Forhandler og valg mellem to biler ved booking.
+- **Første handling** · Beregn lineær afskrivning, balance og resultat med likviditet.
+- **Seneste test** · Typecheck og Chromium ved 1280 × 720 og 1600 × 1360 mod 09. Køb og valg af bil, begge ruter i gang, genoptagelse og 1.030 DKK efter begge ankomster.
+- **Åbne deltrin eller blokeringer** · D05a – økonomi og afstemning. D05b – vis i regnskabet og tjek i browser.
+- **Næste spilbare mål** · D05 viser balance og afskrivninger.

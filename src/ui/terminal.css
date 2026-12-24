@@ -158,3 +158,12 @@ dd { text-align: right }
 @media (max-width: 980px) { .market { font-size: 15px; padding: 1em } }
 .market table { font-size: .92em }
 .market td, .market th { padding: .2em .5ch }
+.workspace select { font: inherit; background: var(--black); color: var(--green); border: 1px solid }
+.workspace select:focus { outline: 2px solid var(--amber) }
+.fleet { margin-bottom: .6em }
+@media (max-height: 800px) {
+  .workspace header, .workspace footer { padding: .5em 0 }
+  .workspace p { margin: .55em 0 }
+  .workspace dl { margin: .45em 0 }
+  .workspace dialog:not(.market) { font-size: min(1.5vw, 2.55dvh) }
+}

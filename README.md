@@ -41,6 +41,8 @@ Tryk A for Nord Freights månedsoversigt. Brug venstre og højre pil til at blad
 
 Regnskabsvinduet sætter spillet på pause. I indeværende måned kan Nord Freight optage ét lån på 1.000 DKK hos banken, der starter med 10.000 DKK. Der betales ti månedlige afdrag på 100 DKK plus 1 % af planlagt restgæld, afrundet til nærmeste øre. Forfald falder på lånedagen i måneden eller sidste dag i korte måneder. Ubetalte ydelser vises som restancer og kan betales ældst først uden ekstra gebyr.
 
+Åbn DEALER under A for at købe forhandlerens bil til 2.500 DKK. Den kan finansieres med lån og egne penge. Ved booking kan du vælge mellem de to biler. Hver bil kræver penge til chaufførens løn ved afgang.
+
 ### Marked og konkurrence
 
 Tryk M for at se møllernes lagre, de seneste betalinger og faktiske fragtbud i de sidste 30 dage. Åbn ALL BIDS for dato og beløb pr. bud. Vinduet viser et øjebliksbillede. Uret fortsætter, hvis du ikke har sat det på pause.

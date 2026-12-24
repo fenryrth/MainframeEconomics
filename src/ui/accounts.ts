@@ -1,4 +1,5 @@
-import { truckLoan } from '../data/campaign'
+import { purchase } from '../sim/fleet'
+import { truckLoan, truckPrice } from '../data/campaign'
 import { borrow, schedule, repayArrears } from '../sim/loan'
 import { firstDay } from '../sim/calendar'
 import { statement } from '../sim/statement'
@@ -27,6 +28,11 @@ export function showAccounts(dialog: HTMLDialogElement, w: World, refresh: () =>
         <dt>CONTRIBUTION</dt><dd>${money(report.contribution)}</dd>
       </dl>
       ${w.market && month === current ? loanPanel(w) : ''}
+      ${month === current && w.trucks.some(t => t.owner === 'dealer' && t.id === 'truck-02') ?
+        `<details><summary>DEALER · TRUCK 02 · ${money(truckPrice)}</summary>
+          AARHUS · 10 t · NORD FREIGHT
+          <button id="buy">[BUY FOR ${money(truckPrice)}]</button>
+          <div id="buy-error" role="alert"></div></details>` : ''}
       <h3>VOUCHERS · POSTING DATE</h3>
       ${report.entries.map(e => `<details>
         <summary>${date(e.day)} · ${e.from.toUpperCase()} → ${e.to.toUpperCase()} · ${money(e.ore)}</summary>
@@ -37,6 +43,16 @@ export function showAccounts(dialog: HTMLDialogElement, w: World, refresh: () =>
     const next = dialog.querySelector<HTMLButtonElement>('#next')!
     const close = dialog.querySelector<HTMLButtonElement>('#close')!
     close.onclick = () => dialog.close()
+    const buy = dialog.querySelector<HTMLButtonElement>('#buy')
+    if (buy) buy.onclick = () => {
+      try {
+        purchase(w, 'player', 'nord', 'truck-02')
+        refresh()
+        render()
+      } catch (error) {
+        dialog.querySelector('#buy-error')!.textContent = 'ERROR · ' + (error as Error).message
+      }
+    }
     const accept = dialog.querySelector<HTMLButtonElement>('#borrow, #repay')
     if (accept) accept.onclick = () => {
       try {

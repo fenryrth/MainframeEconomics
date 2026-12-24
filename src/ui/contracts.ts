@@ -7,8 +7,9 @@ import { amount, date, money } from './format'
 export function contracts(root: HTMLElement, world: World, refresh: () => void) {
   const panel = root.querySelector('section')!
   const dialog = root.querySelector('dialog')!
-  const truck = world.trucks[0]
-  const trip = world.trips.find(t => t.company === 'nord')
+  const fleet = world.trucks.filter(t => t.owner === 'nord')
+  const truck = fleet.find(t => !t.busy) ?? fleet[0]
+  const label = (id: string) => id.replace('-', ' ').toUpperCase()
   const rival = world.trips.find(t => t.company === 'west')
   const offers = world.offers.filter(o => o.status === 'open')
   const receipt = world.receipts.filter(r => r.company === 'nord').at(-1)
@@ -23,17 +24,19 @@ export function contracts(root: HTMLElement, world: World, refresh: () => void) 
     </tr>`
   })
   panel.innerHTML = `
-    <div class="fleet">TRUCK 01 · ${truck.capacityKg / 1000} t
-      <strong>${trip ? 'IN TRANSIT' : 'AVAILABLE · AARHUS'}</strong></div>
-    ${trip ? `<p role="status">${trip.kg / 1000} t GRAIN → ${world.offers.find(o => o.id === trip.offerId)!.mill.toUpperCase()}
-      · ARRIVAL ${date(trip.arrival)}</p>` : ''}
+    ${fleet.map(t => {
+      const trip = world.trips.find(tr => tr.truckId === t.id)
+      const route = world.offers.find(o => o.id === trip?.offerId)
+      return `<div class="fleet">${label(t.id)} · ${t.capacityKg / 1000} t
+        <strong>${trip ? `IN TRANSIT · GRAIN → ${route!.mill.toUpperCase()} · ARRIVAL ${date(trip.arrival)}` : 'AVAILABLE · AARHUS'}</strong></div>`
+    }).join('')}
     ${rival ? `<p class="hint">WEST FREIGHT TOOK ${world.offers.find(o => o.id === rival.offerId)!.mill.toUpperCase()} · ${date(rival.departure)}</p>` : ''}
     <fieldset><legend>CONTRACTS · AARHUS · GRAIN · DKK</legend>
       ${rows.length ? `<table>
         <thead><tr><th>TO</th><th>CARGO</th><th>DAYS</th><th>FEE</th><th>WAGE</th><th>NET</th><th>NET/DAY</th>${world.market ? '<th>WEST FROM</th>' : ''}</tr></thead>
         <tbody>${rows.join('')}</tbody></table>` : 'NO OPEN CONTRACTS'}
     </fieldset>
-    <p class="hint">${trip ? 'TRUCK BUSY · CONTRACTS LOCKED UNTIL ARRIVAL' :
+    <p class="hint">${truck.busy ? 'TRUCK BUSY · CONTRACTS LOCKED UNTIL ARRIVAL' :
       offers.length ? '[↑↓] SELECT   [ENTER] REVIEW CONTRACT' : ''}</p>
     ${receipt ? `<fieldset id="receipt" role="status">
       <legend>LAST RECEIPT · ${date(receipt.arrival)}</legend>
@@ -50,7 +53,9 @@ export function contracts(root: HTMLElement, world: World, refresh: () => void) 
     const { net, perDay } = quote(offer, truck)
     const mill = offer.mill.toUpperCase()
     dialog.innerHTML = `
-      <h2 id="terms">NORD FREIGHT · TRUCK 01</h2>
+      <h2 id="terms">NORD FREIGHT · ${fleet.length === 1 ? label(truck.id) : 'SELECT TRUCK'}</h2>
+      ${fleet.length > 1 ? `<select aria-label="Truck">${fleet.map(t =>
+        `<option value="${t.id}" ${t.busy ? 'disabled' : ''} ${t === truck ? 'selected' : ''}>${label(t.id)} · ${t.busy ? 'BUSY' : 'AVAILABLE'}</option>`).join('')}</select>` : ''}
       ${offer.deadline ? `<div>WEST FREIGHT CAN BOOK FROM ${date(offer.deadline)}</div>` : ''}
       <p>${offer.stockAtBid === undefined ? "OPENING CONTRACT" : `STOCK AT BID · ${offer.stockAtBid / 1000} t OF ${targetKg / 1000} t TARGET`}</p>
       <p>AARHUS → ${mill} · ${offer.kg / 1000} t GRAIN · ${offer.days} DAYS</p>
@@ -67,13 +72,13 @@ export function contracts(root: HTMLElement, world: World, refresh: () => void) 
         <dt>AFTER DELIVERY</dt><dd>${money(world.cash.nord + net)}</dd>
       </dl>
       <div role="alert"></div>
-      <button id="confirm">[ENTER] CONFIRM</button>
+      <button id="confirm" autofocus>[ENTER] CONFIRM</button>
       <button id="cancel">[ESC] CANCEL</button>`
     dialog.querySelector<HTMLButtonElement>('#cancel')!.onclick = () => dialog.close()
     dialog.querySelector<HTMLButtonElement>('#confirm')!.onclick = () => {
       if (!dialog.open) return
       try {
-        book(world, { actor: 'player', company: 'nord', truckId: truck.id, offerId: offer.id })
+        book(world, { actor: 'player', company: 'nord', truckId: dialog.querySelector('select')?.value ?? truck.id, offerId: offer.id })
       } catch (error) {
         dialog.querySelector('[role=alert]')!.textContent = 'ERROR · ' + (error as Error).message
         return
