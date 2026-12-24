@@ -139,8 +139,14 @@ try {
 
   await key('+')
   await key('+')
+  // Start 10 ms after the timer. The final day falls between two ticks.
+  await page.clock.runFor(10)
   await key('Space')
-  await page.clock.fastForward(36889 * 125)
+  const daysLeft = (Date.parse('2050-12-31') - Date.parse('1950-01-06')) / 86400000
+  await page.clock.fastForward(daysLeft * 125 - 10)
+  assert.equal(await text('time'), '30 DEC 2050')
+  await page.clock.runFor(10)
+  await key('a')
   assert.match(await text('.report'), /31 DEC 2050/)
   await key('s')
   await page.reload()

@@ -93,14 +93,19 @@ function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
   controls.forEach(button => button.onclick = () => change(clock.paused, +button.dataset.speed!))
   const personal = root.querySelector<HTMLButtonElement>('#private-menu')!
   personal.hidden = !world.market
-  personal.onclick = () => {
+  // Pausing advances the clock. The final report may have replaced the dialog.
+  function pauseForDialog() {
     change(true)
-    portfolio(root.querySelector('dialog')!, world, render)
+    return root.querySelector('dialog')
+  }
+  personal.onclick = () => {
+    const dialog = pauseForDialog()
+    if (dialog) portfolio(dialog, world, render)
   }
   const accounts = root.querySelector<HTMLButtonElement>('#accounts')!
   accounts.onclick = () => {
-    change(true)
-    showAccounts(root.querySelector('dialog')!, world, () => {
+    const dialog = pauseForDialog()
+    if (dialog) showAccounts(dialog, world, () => {
       previousOffers = undefined
       render()
     })
