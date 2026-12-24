@@ -137,3 +137,6 @@ dd { text-align: right }
 @media (max-height: 800px) {
   .workspace { font-size: clamp(16px, 1.5vw, 21px) }
 }
+#save-status:empty { display: none }
+#save-status { color: var(--amber) }
+.workspace footer { font-size: .88em }

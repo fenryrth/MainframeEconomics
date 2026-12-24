@@ -35,7 +35,7 @@ Kør `npm run check` for typekontrol, test og produktionsbyg. Du kan også køre
 3. Bekræft med Enter eller klik. Lønnen trækkes nu. Tryk mellemrum for at køre eller pause, og brug +/− eller hastighedsknapperne til at skifte tempo.
 4. Læs kvitteringen efter ankomst. Fra start giver Odense 2.230 DKK i firmaet den 3. januar og Aalborg 2.300 DKK den 4. januar. Du har stadig 5.000 DKK privat.
 
-Escape går tilbage til menuen. F2 eller et klik på kommandoprompten i menuen slår CRT-striber til og fra.
+Tryk S for at gemme i denne browser. Escape går tilbage til menuen uden automatisk gemning. Vælg **[2] RESUME SESSION** for at fortsætte på pause. Et nyt spil overskriver først en eksisterende gemning, når du bekræfter det. F2 eller et klik på kommandoprompten i menuen slår CRT-striber til og fra.
 
 ### Browserprøve
 

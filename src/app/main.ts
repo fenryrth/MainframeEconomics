@@ -1,3 +1,4 @@
+import { loadLocal, storeLocal } from './storage'
 import { contracts } from '../ui/contracts'
 import { advanceDay } from '../sim/freight'
 import '../ui/terminal.css'
@@ -9,8 +10,14 @@ import { Clock, speeds } from './clock'
 
 const root = document.querySelector('main')!
 
-function start() {
-  const world = newWorld()
+function menu() {
+  const { world, raw, reason } = loadLocal()
+  showMenu(root, () => start(newWorld()), world
+    ? { savedDate: date(world.day), run: () => start(world, raw) }
+    : { reason })
+}
+
+function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
   root.className = 'workspace'
   root.innerHTML = `
     <header>
@@ -23,6 +30,7 @@ function start() {
     <section></section>
     <dialog aria-labelledby="terms"></dialog>
     <footer><button id="back">[ESC] MAIN MENU</button>
+      <button id="save">[S] SAVE</button><small id="save-status" role="status"></small>
       <span>[SPACE] PAUSE/PLAY</span><span>[±] SPEED</span></footer>`
   const pause = root.querySelector<HTMLButtonElement>('#pause')!
   const back = root.querySelector<HTMLButtonElement>('#back')!
@@ -56,10 +64,21 @@ function start() {
   const timer = window.setInterval(() => clock.tick(), 25)
   pause.onclick = () => change(!clock.paused)
   controls.forEach(button => button.onclick = () => change(clock.paused, +button.dataset.speed!))
+  const saveButton = root.querySelector<HTMLButtonElement>('#save')!
+  saveButton.onclick = () => {
+    const status = root.querySelector<HTMLElement>('#save-status')!
+    try {
+      const raw = storeLocal(world, previousSave)
+      if (raw) previousSave = raw
+      status.textContent = raw ? 'SAVED · ' + date(world.day) : 'SAVE CANCELLED'
+    } catch {
+      status.textContent = 'SAVE FAILED'
+    }
+  }
   back.onclick = () => {
     clearInterval(timer)
     document.removeEventListener('visibilitychange', visibility)
-    showMenu(root, start)
+    menu()
   }
   root.onkeydown = event => {
     if (event.repeat && event.key === 'Enter') {
@@ -71,6 +90,7 @@ function start() {
         (event.target as HTMLElement).matches('input,textarea,select,[contenteditable]')) return
     const key = event.key
     if (/^[1-9]$/.test(key)) root.querySelectorAll<HTMLButtonElement>('tbody button')[+key - 1]?.click()
+    else if (key.toLowerCase() === 's') saveButton.click()
     else if (key === 'Escape') back.click()
     else if (key === ' ') {
       if (!event.repeat) pause.click()
@@ -81,10 +101,12 @@ function start() {
     event.preventDefault()
   }
   render()
-  root.querySelector<HTMLButtonElement>('tbody button')?.focus()
+  const initial = root.querySelector<HTMLButtonElement>('tbody button:enabled')
+  if (initial) initial.focus()
+  else pause.focus()
 }
 
-showMenu(root, start)
+menu()
 
 // A click on empty space (including the second half of a double click after
 // closing a dialog) leaves focus on the document, outside the terminal.
