@@ -19,7 +19,7 @@ test('three unpaid instalments liquidate only Nord and distribute the surplus on
   expect(closure).toMatchObject({ day: '1950-08-01', claim: 61500, bankPaid: 61500, bankLoss: 0 })
   expect(w.cash.player).toBe(500000 + closure.ownerPaid)
   expect(w.cash.nord).toBe(0)
-  expect(w.trucks.filter(t => t.owner === 'dealer')).toHaveLength(2)
+  expect(w.trucks.filter(t => t.owner === 'dealer')).toHaveLength(3)
   expect(w.trucks.some(t => t.owner === 'west')).toBe(true)
   expect(restore(save(w))).toEqual(w)
   expect(accounts(w, '1950-08')).toMatchObject({ liabilities: 0, assets: 0, equity: 0 })

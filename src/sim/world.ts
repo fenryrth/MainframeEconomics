@@ -4,7 +4,7 @@ import { updateExchange, type Listing, type Trade } from './exchange'
 import { registers, validateShares } from './ownership'
 import type { Closure } from './insolvency'
 import type { Loan } from './loan'
-import { capital } from '../data/campaign'
+import { capital, upgrade } from '../data/campaign'
 import type { GoodsEntry } from './production'
 import type { Receipt, Trip } from './freight'
 import { initialOffers } from './offers'
@@ -46,7 +46,8 @@ export function newWorld(scenario: 'freight' | 'campaign' = 'freight') {
     ledger: [] as Entry[],
     nordShares: { player: 100 },
     trucks: scenario === 'campaign' ? [truck, { ...truck, id: 'west-01', owner: 'west' },
-      { ...truck, id: 'truck-02', owner: 'dealer' }] : [truck],
+      { ...truck, id: 'truck-02', owner: 'dealer' },
+      { ...truck, id: upgrade.id, owner: 'dealer', capacityKg: upgrade.capacityKg }] : [truck],
     lots,
     offers: initialOffers(scenario === 'campaign'),
     trips: [] as Trip[],

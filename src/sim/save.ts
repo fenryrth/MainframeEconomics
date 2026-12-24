@@ -31,7 +31,7 @@ export function restore(raw: string): World {
   const orders = [...saved.receipts, ...saved.trips].filter(t => t.company === 'nord')
   const automated = new Set(orders.filter(t => t.automatic).map(t => t.offerId))
   const actions = saved.ledger.filter(e => (e.to === 'nord' && e.type === 'reserve' && !automated.has(e.ref)) ||
-    e.ref.startsWith('shares-') || e.ref === 'truck-loan' || e.ref === 'buy-truck-02' || e.ref.startsWith('resale-') || (e.ref.startsWith('arrears-') && e.ref.endsWith(':principal')))
+    e.ref.startsWith('shares-') || e.ref === 'truck-loan' || e.ref.startsWith('buy-truck-') || e.ref.startsWith('resale-') || (e.ref.startsWith('arrears-') && e.ref.endsWith(':principal')))
   const decisions = [...(saved.market?.decisions ?? []), ...saved.rules]
     .sort((a,b) => a.day.localeCompare(b.day) || a.position - b.position)
   let pending = 0
@@ -51,7 +51,7 @@ export function restore(raw: string): World {
       const action = actions[index++]
       if (action.ref === 'truck-loan') borrow(w, 'player', 'nord')
       else if (action.ref.startsWith('shares-')) acceptListing(w, 'player', action.ref)
-      else if (action.ref === 'buy-truck-02') purchase(w, 'player', 'nord', 'truck-02')
+      else if (action.ref.startsWith('buy-truck-')) purchase(w, 'player', 'nord', action.ref.slice(4))
       else if (action.ref.startsWith('resale-')) sell(w, 'player', 'nord', action.ref.slice(7))
       else if (action.ref.startsWith('arrears-')) repayArrears(w, 'player', 'nord')
       else {

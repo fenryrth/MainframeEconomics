@@ -43,9 +43,8 @@ export function accounts(w: World, month: string) {
   const report = statement(w, month)
   const closed = month < w.day.slice(0, 7)
   const vehicles = [{ id: 'truck-01', cost: fleetPolicy.openingValue, month: firstDay.slice(0,7) }]
-  const bought = w.ledger.find(e => e.ref === 'buy-truck-02')
-  if (bought && bought.day.slice(0,7) <= month) {
-    vehicles.push({ id: 'truck-02', cost: bought.ore, month: bought.day.slice(0,7) })
+  for (const bought of w.ledger.filter(e => e.ref.startsWith('buy-truck-') && e.day.slice(0,7) <= month)) {
+    vehicles.push({ id: bought.ref.slice(4), cost: bought.ore, month: bought.day.slice(0,7) })
   }
   let depreciation = 0
   let trucks = 0

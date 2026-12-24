@@ -1,6 +1,6 @@
 import { accounts } from './statement'
 import { expect, test } from 'vitest'
-import { purchase, sell } from './fleet'
+import { inventory, purchase, sell } from './fleet'
 import { advanceDay, book } from './freight'
 import { borrow } from './loan'
 import { restore, save } from './save'
@@ -46,4 +46,20 @@ test('resale transfers an idle truck to a solvent dealer at a recorded loss', ()
   expect(w.cash.dealer).toBe(300000)
   expect(accounts(w, '1950-01')).toMatchObject({ disposal: -50000, result: -27000, equity: 423000 })
   expect(restore(save(w))).toEqual(w)
+})
+
+test('one pre-existing 15 t truck is released on 1 January 1951', () => {
+  const w = newWorld('campaign')
+  const original = w.trucks.length
+  w.day = '1950-12-31'
+  w.cash.nord = 400000
+  expect(inventory(w)).toHaveLength(1)
+  expect(() => purchase(w, 'player', 'nord', 'truck-03')).toThrow()
+  advanceDay(w)
+  expect(inventory(w)).toHaveLength(2)
+  purchase(w, 'player', 'nord', 'truck-03')
+  expect(inventory(w)).toHaveLength(1)
+  expect(w.trucks).toHaveLength(original)
+  expect(w.trucks[0].capacityKg).toBe(10000)
+  expect(w.cash.nord).toBe(75000)
 })
