@@ -1,9 +1,10 @@
+import { purchase } from './fleet'
 import { borrow, repayArrears } from './loan'
 import { firstDay, lastDay } from './calendar'
 import { advanceDay, book } from './freight'
 import { newWorld, type World } from './world'
 
-const version = 4
+const version = 5
 
 export function save(world: World) {
   return JSON.stringify({ version, world })
@@ -12,9 +13,13 @@ export function save(world: World) {
 export function restore(raw: string): World {
   const data = JSON.parse(raw)
   if ((data?.version === 1 || data?.version === 2) && data.world?.scenario === 'freight') data.version = version
-  if (data?.version === 3) {
+  if (data?.version === 3 || data?.version === 4) {
+    if (data.world?.scenario === 'campaign') {
+      if (data.version === 3) data.world.cash.bank = 1_000_000
+      data.world.cash.dealer = 500_000
+      data.world.trucks.push(newWorld('campaign').trucks[2])
+    }
     data.version = version
-    if (data.world?.scenario === 'campaign') data.world.cash.bank = 1_000_000
   }
   if (data?.version !== version) throw Error('Unsupported save version. Use the original game version.')
   const saved: World = data.world
@@ -26,12 +31,14 @@ export function restore(raw: string): World {
   if (saved.scenario !== 'freight' && saved.scenario !== 'campaign') throw Error('Unknown scenario')
   const w = newWorld(saved.scenario)
   const orders = [...saved.receipts, ...saved.trips].filter(t => t.company === 'nord')
-  const actions = saved.ledger.filter(e => (e.to === 'nord' && e.type === 'reserve') || e.ref === 'truck-loan' || (e.ref.startsWith('arrears-') && e.ref.endsWith(':principal')))
+  const actions = saved.ledger.filter(e => (e.to === 'nord' && e.type === 'reserve') ||
+    e.ref === 'truck-loan' || e.ref === 'buy-truck-02' || (e.ref.startsWith('arrears-') && e.ref.endsWith(':principal')))
   let index = 0
   while (true) {
     while (index < actions.length && actions[index].day === w.day) {
       const action = actions[index++]
       if (action.ref === 'truck-loan') borrow(w, 'player', 'nord')
+      else if (action.ref === 'buy-truck-02') purchase(w, 'player', 'nord', 'truck-02')
       else if (action.ref.startsWith('arrears-')) repayArrears(w, 'player', 'nord')
       else {
         const order = orders.find(t => t.offerId === action.ref)

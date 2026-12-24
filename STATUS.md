@@ -1,8 +1,8 @@
 # Næste arbejdspunkt
 
 - **Næste** · [D04](docs/tasks/D.md#d04)
-- **Færdigt** · D03b – Synlig lånestatus, næste ydelse og efterbetaling.
-- **Første handling** · Tilføj en forhandlers konkrete bil og køb til Nord Freight.
-- **Seneste test** · Typecheck og Chromium ved 1280 × 720 og 1600 × 1360 mod 09. Første forfald, plan, næste ydelse 109 DKK, restgæld 900 og bilag. Efterbetaling dækket i simulationstest.
-- **Åbne deltrin eller blokeringer** · D04a – køb, ejerskab og genoptagelse. D04b – vis køb og parallelle ture i browser.
+- **Færdigt** · D04a – Køb af forhandlerens bil og samtidige fragter.
+- **Første handling** · Vis køb i regnskabet og valg af lastbil ved booking.
+- **Seneste test** · Typecheck og 15 målrettede test. Én bil skifter ejer, dobbeltkøb afvist, begge ruter afregnet efter genoptagelse.
+- **Åbne deltrin eller blokeringer** · D04b – bekræft køb og test begge biler i browser. Forhandler har 5.000 DKK. Bilprisen er sat til 2.500 DKK.
 - **Næste spilbare mål** · D04 giver to samtidige fragter.

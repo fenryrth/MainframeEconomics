@@ -1,5 +1,5 @@
 // Reversible campaign settings. Monetary values in øre.
-export const capital = { farm: 100_000, west: 200_000, bank: 1_000_000 }
+export const capital = { farm: 100_000, west: 200_000, bank: 1_000_000, dealer: 500_000 }
 export const field = {
   id: 'aarhus-north', interval: 3, kg: 10_000, harvestWage: 18_000, grainPrice: 20_000,
 }
@@ -12,3 +12,4 @@ export const bids = {
 }
 export const graceDays = 3
 export const truckLoan = { principal: 100_000, monthlyBps: 100, months: 10 }
+export const truckPrice = 250_000
