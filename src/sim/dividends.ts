@@ -1,5 +1,5 @@
 import { lastDay, nextDay } from './calendar'
-import { available, pay, validate } from './ledger'
+import { available, pay, recorded, validate } from './ledger'
 import { controls, millAccounts, mills, type Register } from './ownership'
 import { accounts } from './statement'
 import { fleetPolicy } from '../data/campaign'
@@ -52,7 +52,8 @@ export function dividends(w: World) {
   for (const issuer of ['nord' as const, ...mills]) {
     const decision = w.market.decisions.find((d): d is Decision => 'perShare' in d && d.issuer === issuer && nextDay(d.day) === w.day)
     if (!decision && (issuer === 'nord' || !w.day.endsWith('-01'))) continue
-    if (w.ledger.slice(-12).some(e => e.ref.startsWith(`div-${issuer}-${w.day}-`))) continue
+    if (Object.keys(register(w,issuer).holders).some(owner =>
+      recorded(w, `div-${issuer}-${w.day}-${owner}`))) continue
     if (decision) distribute(w, issuer, decision.perShare)
     else if (issuer !== 'nord' && w.day.endsWith('-01') && !controls(register(w, issuer), 'player')) {
       // Retain the mill's opening working capital and at least 75% of earnings.
@@ -60,4 +61,21 @@ export function dividends(w: World) {
       distribute(w, issuer, Math.min(Math.floor(surplus / 100), Math.floor(distributable(w, issuer) / 4)))
     }
   }
+}
+
+// Opt-in company policy. With no debt and all shares held privately,
+// cash above total opening equity is a conservative lower bound on
+// retained earnings, even if the fleet were written down to zero.
+export function spendSurplus(w: World) {
+  const market = w.market
+  if (!market || w.nordShares.player !== 100 || market.loan?.outstanding ||
+      market.decisions.some(d => 'perShare' in d && d.issuer === 'nord' && d.day === w.day)) return
+  const optedIn = w.trucks.some(t => t.owner === 'nord' && w.rules.filter(r => r.truckId === t.id).at(-1)?.consume)
+  if (!optedIn) return
+  const surplus = available(w, 'nord') - opening.nord - fleetPolicy.openingValue
+  const ore = Math.floor(surplus / 100) * 100
+  const ref = 'owner-income-' + w.day.slice(0,7)
+  if (ore <= 0 || recorded(w, ref)) return
+  pay(w, { from: 'nord', to: 'player', ore, ref })
+  pay(w, { from: 'player', to: 'households', ore, ref: 'personal-services-' + w.day.slice(0,7) })
 }

@@ -7,14 +7,15 @@ export interface Rule {
   day: string
   position: number
   truckId: string
+  consume?: true
   minimum: number | null
 }
 
-export function configure(w: World, actor: Actor, truckId: string, minimum: number | null) {
+export function configure(w: World, actor: Actor, truckId: string, minimum: number | null, consume = false) {
   if (actor !== 'player' || w.nordShares.player <= 50 ||
       !w.trucks.some(t => t.id === truckId && t.owner === 'nord')) throw Error('No control')
   if (minimum !== null && (!Number.isSafeInteger(minimum) || minimum < 0)) throw Error('Invalid minimum')
-  w.rules.push({ day: w.day, position: w.ledger.length, truckId, minimum })
+  w.rules.push({ day: w.day, position: w.ledger.length, truckId, minimum, ...(consume && minimum !== null ? { consume: true as const } : {}) })
 }
 
 export function dispatch(w: World, truckId: string) {

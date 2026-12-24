@@ -53,7 +53,7 @@ export function restore(raw: string): World {
     while (pending < decisions.length && decisions[pending].day === w.day &&
            decisions[pending].position === w.ledger.length) {
       const d = decisions[pending++]
-      if ('minimum' in d) configure(w, 'player', d.truckId, d.minimum)
+      if ('minimum' in d) configure(w, 'player', d.truckId, d.minimum, d.consume)
       else if ('limit' in d) setLimit(w, 'player', d.issuer, d.limit)
       else declare(w, 'player', d.issuer, d.perShare)
     }

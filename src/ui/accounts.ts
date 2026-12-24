@@ -66,7 +66,9 @@ export function showAccounts(dialog: HTMLDialogElement, w: World, refresh: () =>
       ${trading ? w.trucks.filter(t => t.owner === 'nord').map(t => {
         const rule = w.rules.filter(r => r.truckId === t.id).at(-1)
         return `<details class="auto"><summary>AUTO · ${t.id.toUpperCase()} · ${dispatch(w,t.id).reason}</summary>
-          <label>MIN NET/DAY DKK <input type="number" min="0" step="1" value="${(rule?.minimum ?? 11000)/100}"></label>
+          <label>MIN NET/DAY DKK <input type="number" min="0" step="1" value="${(rule?.minimum ?? 9000)/100}"></label>
+          ${w.market ? `<label class="spend"><input type="checkbox" ${rule?.consume ? 'checked' : ''}>
+            PAY &amp; SPEND MONTHLY DIVIDEND ABOVE 4,500 DKK · DEBT-FREE ONLY</label>` : ''}
           <button data-auto="${t.id}">[ENABLE]</button><button data-auto="${t.id}" data-off>[OFF]</button>
           <div role="alert"></div></details>`
       }).join('') : ''}
@@ -95,7 +97,8 @@ export function showAccounts(dialog: HTMLDialogElement, w: World, refresh: () =>
       button.onclick = () => {
         const input = button.parentElement!.querySelector('input')!
         try {
-          configure(w, 'player', button.dataset.auto!, button.hasAttribute('data-off') ? null : input.valueAsNumber * 100)
+          configure(w, 'player', button.dataset.auto!, button.hasAttribute('data-off') ? null : input.valueAsNumber * 100,
+            !!button.parentElement!.querySelector<HTMLInputElement>('input[type=checkbox]')?.checked)
           refresh()
           render()
         } catch (e) {
@@ -134,6 +137,7 @@ export function showAccounts(dialog: HTMLDialogElement, w: World, refresh: () =>
     prev.onclick = () => step(-1)
     next.onclick = () => step(1)
     dialog.onkeydown = event => {
+      if ((event.target as HTMLElement).matches('input,select')) return
       if (event.key === 'ArrowLeft') prev.click()
       if (event.key === 'ArrowRight') next.click()
     }

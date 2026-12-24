@@ -1,5 +1,5 @@
 import { dispatch } from './dispatch'
-import { dividends } from './dividends'
+import { dividends, spendSurplus } from './dividends'
 import { updateExchange } from './exchange'
 import { windUp } from './insolvency'
 import { inDefault, serviceDebt } from './loan'
@@ -111,6 +111,7 @@ export function advanceDay(world: World) {
   if (day.slice(0, 7) !== world.day.slice(0, 7)) {
     distributeWestSurplus(world)
     farmBonus(world)
+    spendSurplus(world)
   }
   if (!world.trips.some(t => t.arrival === day)) {
     world.day = day
