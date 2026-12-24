@@ -28,6 +28,19 @@ npm run dev
 
 Kør `npm run check` for typekontrol, test og produktionsbyg. Du kan også køre `npm run typecheck`, `npm test` og `npm run build` hver for sig.
 
+## Spil den første fragt
+
+1. Vælg **[1] NEW SIMULATION**. Uret står på pause 1. januar 1950. Din privatkonto og Nord Freights kasse er adskilt.
+2. Vælg Odense eller Aalborg med klik, tal eller piletaster og Enter. Sammenlign bidrag pr. dag med turens samlede bidrag. Escape lukker vinduet uden booking.
+3. Bekræft med Enter eller klik. Lønnen trækkes nu. Tryk mellemrum for at køre eller pause, og brug +/− eller hastighedsknapperne til at skifte tempo.
+4. Læs kvitteringen efter ankomst. Fra start giver Odense 2.230 DKK i firmaet den 3. januar og Aalborg 2.300 DKK den 4. januar. Du har stadig 5.000 DKK privat.
+
+Escape går tilbage til menuen. F2 eller et klik på kommandoprompten i menuen slår CRT-striber til og fra.
+
+### Browserprøve
+
+Efter `npm ci` kan du køre `npx playwright install chromium` og derefter `npm run browser`. Med en lokal Chromium kan du i stedet køre `CHROMIUM_PATH=/usr/bin/chromium npm run browser` på Linux. Prøven bygger appen, starter en midlertidig lokal server og tester Odense ved begge skærmstørrelser med styret tid.
+
 ## Start en kodende AI
 
 Giv en kodende AI med skriveadgang til repoet denne besked. Den samme besked virker efter en afbrydelse.

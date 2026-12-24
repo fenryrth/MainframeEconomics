@@ -9,6 +9,7 @@ export function contracts(root: HTMLElement, world: World, refresh: () => void) 
   const truck = world.trucks[0]
   const trip = world.trips[0]
   const offers = world.offers.filter(o => o.status === 'open')
+  const receipt = world.receipts.at(-1)
   const rows = offers.map((offer, i) => {
     const { net, perDay } = quote(offer, truck)
     return `<tr>
@@ -29,7 +30,16 @@ export function contracts(root: HTMLElement, world: World, refresh: () => void) 
         <tbody>${rows.join('')}</tbody></table>` : 'NO OPEN CONTRACTS'}
     </fieldset>
     <p class="hint">${trip ? 'TRUCK BUSY · CONTRACTS LOCKED UNTIL ARRIVAL' :
-      offers.length ? '[↑↓] SELECT   [ENTER] REVIEW CONTRACT' : ''}</p>`
+      offers.length ? '[↑↓] SELECT   [ENTER] REVIEW CONTRACT' : ''}</p>
+    ${receipt ? `<fieldset id="receipt" role="status">
+      <legend>LAST RECEIPT · ${date(receipt.arrival)}</legend>
+      <div>${receipt.kg / 1000} t GRAIN · AARHUS → ${receipt.mill.toUpperCase()}</div>
+      <dl>
+        <dt>${receipt.mill.toUpperCase()} MILL → NORD FREIGHT</dt><dd>${money(receipt.fee)}</dd>
+        <dt>NORD FREIGHT → HOUSEHOLDS · WAGE</dt><dd>${money(receipt.wage)}</dd>
+        <dt>NET · NORD FREIGHT</dt><dd>${money(receipt.net)}</dd>
+      </dl>
+    </fieldset>` : ''}`
 
   function review(offer: Offer) {
     const { net, perDay } = quote(offer, truck)

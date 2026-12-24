@@ -85,3 +85,9 @@ function start() {
 }
 
 showMenu(root, start)
+
+// A click on empty space (including the second half of a double click after
+// closing a dialog) leaves focus on the document, outside the terminal.
+document.addEventListener('keydown', event => {
+  if (event.target === document.body) root.onkeydown?.call(root, event)
+})

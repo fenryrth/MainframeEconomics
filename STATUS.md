@@ -1,8 +1,8 @@
 # Næste arbejdspunkt
 
-- **Næste** · [B07](docs/tasks/B.md#b07)
-- **Færdigt** · B06 – Kontrakter, vilkår, bekræftelse og bilstatus.
-- **Første handling** · Vis kvittering, tilføj en browserprøve og dokumentér demoen.
-- **Seneste test** · Typecheck og Chromium ved 1600 × 1360 og 1280 × 720 mod arbejdsskærmen og 09. Afbrudt valg bevarede saldi og fokus, Aalborg via taster og Odense med dobbeltklik gav én booking hver.
+- **Næste** · [C01](docs/tasks/C.md#c01)
+- **Færdigt** · B07 – Spilbar fragtdemo, betalingskvittering og Playwright-prøve.
+- **Første handling** · Implementér versioneret gem og valideret gendannelse i hukommelsen efter docs/TECH.md.
+- **Seneste test** · npm ci, npm run check (28 test), CHROMIUM_PATH=/usr/bin/chromium npm run browser. Odense med taster og dobbeltklik. Separat Aalborg med klik, kvittering mod arbejdsskærmen og 09 ved 1280 × 720 og 1600 × 1360.
 - **Åbne deltrin eller blokeringer** · Ingen.
-- **Næste spilbare mål** · B07 giver den første gennemførte fragt.
+- **Næste spilbare mål** · C02 giver lokal lagring og genoptagelse.
