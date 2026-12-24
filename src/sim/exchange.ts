@@ -1,6 +1,6 @@
 import { lastDay, nextDay } from './calendar'
-import { available } from './ledger'
-import { mills } from './ownership'
+import { available, pay } from './ledger'
+import { mills, validateShares } from './ownership'
 import type { Actor, Mill, World } from './world'
 
 export interface Listing {
@@ -50,4 +50,31 @@ export function updateExchange(w: World) {
       post(w, { id: `shares-${mill}-${side}-${w.day}`, mill, owner, side, expires, count, price })
     }
   }
+}
+
+export interface Trade extends Listing {
+  day: string
+  buyer: Actor
+  seller: Actor
+}
+
+export function acceptListing(w: World, actor: Actor, id: string) {
+  const draft = structuredClone(w)
+  const market = draft.market
+  const order = market?.orders.find(o => o.id === id)
+  if (actor !== 'player' || !market || !order || order.expires <= w.day || order.owner === actor) {
+    throw Error('Order unavailable')
+  }
+  const buying = order.side === 'ask'
+  const buyer = buying ? actor : order.owner
+  const seller = buying ? order.owner : actor
+  market.orders = market.orders.filter(o => o.id !== id)
+  if (freeShares(draft, order.mill, seller) < order.count) throw Error('Insufficient shares')
+  pay(draft, { from: buyer, to: seller, ore: order.price * order.count, ref: id })
+  const holders = market.books[order.mill].holders
+  holders[seller] = holders[seller]! - order.count
+  holders[buyer] = (holders[buyer] ?? 0) + order.count
+  validateShares(draft)
+  market.trades.push({ ...order, day: w.day, buyer, seller })
+  Object.assign(w, draft)
 }
