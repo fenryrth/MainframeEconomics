@@ -1,8 +1,8 @@
 # Næste arbejdspunkt
 
-- **Næste** · [E07](docs/tasks/E.md#e07)
-- **Færdigt** · E06 – Selskabsvælger og møllens budloft ved stemmeflertal.
-- **Første handling** · Beregn og vis privat formue med kursdato, bogført skøn og insolvens.
-- **Seneste test** · Typecheck og 10 målrettede test af handel, kontrol og udbytte. Chromium ved 1280 × 720 og 1600 × 1360 mod 09. Køb til 60 %, budloft 290 DKK, salg til 50 %, mistet adgang og genoptagelse.
-- **Åbne deltrin eller blokeringer** · Ingen.
-- **Næste spilbare mål** · E07 giver samlet privat formue.
+- **Næste** · [F01](docs/tasks/F.md#f01)
+- **Færdigt** · E07 – Privat formue med kursdato og bogførte skøn.
+- **Første handling** · Tilføj automatisk booking med individuelt minimumsbidrag pr. bil.
+- **Seneste test** · npm run check (63 test), npm run browser og særskilt Chromium ved 1280 × 720 og 1600 × 1360 mod 09. Køb til flertal, beslutning om udbytte, salg til 50 %, ny ejerfordeling og genoptagelse.
+- **Åbne deltrin eller blokeringer** · F01a – automatisk booking og gemning. F01b – valg i brugerfladen.
+- **Næste spilbare mål** · F01 automatiserer gentagne fragter.

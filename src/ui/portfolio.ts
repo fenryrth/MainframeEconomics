@@ -1,3 +1,4 @@
+import { wealth } from '../sim/wealth'
 import { bids } from '../data/campaign'
 import { declare, distributable, register, type Decision, type Issuer } from '../sim/dividends'
 import { acceptListing } from '../sim/exchange'
@@ -7,6 +8,7 @@ import { date, money } from './format'
 
 export function portfolio(dialog: HTMLDialogElement, w: World, refresh: () => void) {
   const market = w.market!
+  const values = wealth(w)
   dialog.className = 'market books'
   const companies = (['nord', ...mills] as Issuer[]).filter(i => controls(register(w,i), 'player'))
   const holdings = mills.map(mill => {
@@ -22,7 +24,11 @@ export function portfolio(dialog: HTMLDialogElement, w: World, refresh: () => vo
   })
   dialog.innerHTML = `
     <h2 id="terms">PRIVATE PORTFOLIO · ${date(w.day)}</h2>
-    <p>PERSONAL CASH · ${money(w.cash.player)}</p>
+    <details id="wealth"><summary>NET WORTH · ${money(values.total)} · CASH ${money(w.cash.player)}</summary>
+      <div>NORD FREIGHT · BOOK ESTIMATE · ${money(values.nord)}</div>
+      ${values.insolvent ? '<div role="alert">NO RESIDUAL VALUE FOR SHARES AFTER CREDITORS</div>' : ''}
+      ${values.stakes.map(s => `<div>${s.mill.toUpperCase()} · ${s.day ? 'TRADE ' + date(s.day) : 'BOOK ESTIMATE'} · ${money(s.value)}</div>`).join('')}
+    </details>
     <table><thead><tr><th>COMPANY</th><th>SHARES</th><th>STAKE</th><th>CONTROL</th></tr></thead>
       <tbody>${market.closure ? '' : `<tr><td>NORD FREIGHT</td><td>${w.nordShares.player} / 100</td>
       <td>${w.nordShares.player}%</td><td>${w.nordShares.player > 50 ? 'YES' : 'NO'}</td></tr>`}
