@@ -1,3 +1,4 @@
+import { dividends } from './dividends'
 import { updateExchange } from './exchange'
 import { windUp } from './insolvency'
 import { inDefault, serviceDebt } from './loan'
@@ -98,6 +99,7 @@ export function advanceDay(world: World) {
     serviceDebt(world)
     windUp(world)
     updateExchange(world)
+    dividends(world)
     return
   }
   const w = structuredClone(world)
@@ -122,5 +124,6 @@ export function advanceDay(world: World) {
   serviceDebt(w)
   windUp(w)
   updateExchange(w)
+  dividends(w)
   Object.assign(world, w)
 }

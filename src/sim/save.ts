@@ -1,3 +1,4 @@
+import { declare } from './dividends'
 import { acceptListing } from './exchange'
 import { validateShares } from './ownership'
 import { purchase, sell } from './fleet'
@@ -6,7 +7,7 @@ import { firstDay, lastDay } from './calendar'
 import { advanceDay, book } from './freight'
 import { newWorld, type World } from './world'
 
-const version = 7
+const version = 8
 
 export function save(world: World) {
   return JSON.stringify({ version, world })
@@ -14,20 +15,7 @@ export function save(world: World) {
 
 export function restore(raw: string): World {
   const data = JSON.parse(raw)
-  if ((data?.version === 1 || data?.version === 2) && data.world?.scenario === 'freight') data.version = version
-  const legacy = [3, 4, 5, 6].includes(data?.version)
-  if (legacy) {
-    if (data.world?.scenario === 'campaign') {
-      if (data.version === 3) data.world.cash.bank = 1_000_000
-      const opening = newWorld('campaign')
-      if (data.version < 5) {
-        data.world.cash.dealer = 500_000
-        data.world.trucks.push(opening.trucks[2])
-      }
-      data.world.market = { books: opening.market!.books, ...data.world.market }
-    }
-    data.version = version
-  }
+  if ([1,2,3,4,5,6,7].includes(data?.version) && data.world?.scenario === 'freight') data.version = version
   if (data?.version !== version) throw Error('Unsupported save version. Use the original game version.')
   const saved: World = data.world
   if (!saved || typeof saved.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(saved.day) ||
@@ -41,9 +29,19 @@ export function restore(raw: string): World {
   const orders = [...saved.receipts, ...saved.trips].filter(t => t.company === 'nord')
   const actions = saved.ledger.filter(e => (e.to === 'nord' && e.type === 'reserve') ||
     e.ref.startsWith('shares-') || e.ref === 'truck-loan' || e.ref === 'buy-truck-02' || e.ref.startsWith('resale-') || (e.ref.startsWith('arrears-') && e.ref.endsWith(':principal')))
+  const decisions = saved.market?.decisions ?? []
+  let pending = 0
+  function replayDecisions() {
+    while (pending < decisions.length && decisions[pending].day === w.day &&
+           decisions[pending].position === w.ledger.length) {
+      const d = decisions[pending++]
+      declare(w, 'player', d.issuer, d.perShare)
+    }
+  }
   let index = 0
   while (true) {
     while (index < actions.length && actions[index].day === w.day) {
+      replayDecisions()
       const action = actions[index++]
       if (action.ref === 'truck-loan') borrow(w, 'player', 'nord')
       else if (action.ref.startsWith('shares-')) acceptListing(w, 'player', action.ref)
@@ -56,12 +54,9 @@ export function restore(raw: string): World {
         book(w, order)
       }
     }
+    replayDecisions()
     if (w.day >= saved.day) break
     advanceDay(w)
-  }
-  if (legacy && w.market) {
-    const { books, orders: _old, ...rest } = saved.market!
-    saved.market = Object.assign({ books, orders: w.market.orders, trades: [] }, rest)
   }
   if (save(w) !== JSON.stringify(data)) throw Error('Inconsistent saved game')
   return w
