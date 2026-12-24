@@ -6,7 +6,7 @@ import { inDefault, serviceDebt } from './loan'
 import { distributeWestSurplus, reorder } from './market'
 import { production } from './production'
 import { lastDay, nextDay } from './calendar'
-import { available, pay, reserve, settle } from './ledger'
+import { available, pay, reserve, settle, validate } from './ledger'
 import { quote } from './offers'
 import type { Actor, Mill, World } from './world'
 
@@ -26,8 +26,7 @@ export interface Trip extends Order {
 }
 
 export function book(world: World, order: Order, automatic = false) {
-  // Stage all changes, including both journal entries, before publishing them.
-  const w = structuredClone(world)
+  const w = world
   const { actor, company, truckId, offerId } = order
   if (company === 'nord' && inDefault(w)) throw Error('Company in liquidation')
   const authorized = (company === 'nord' && actor === 'player' && w.nordShares.player > 50) ||
@@ -54,14 +53,19 @@ export function book(world: World, order: Order, automatic = false) {
     if (arrival === lastDay) throw Error('Arrival after 2050')
     arrival = nextDay(arrival)
   }
-  reserve(w, { from: offer.mill, to: company, ore: offer.fee, ref: offerId })
-  pay(w, { from: company, to: 'households', ore: offer.wage, ref: offerId + ':wage' })
+  const fee = { from: offer.mill, to: company, ore: offer.fee, ref: offerId }
+  const wage = { from: company, to: 'households', ore: offer.wage, ref: offerId + ':wage' } as const
+  // Distinct debit accounts and references. Check both before either mutates.
+  validate(w, fee)
+  validate(w, wage)
+  reserve(w, fee)
+  pay(w, wage)
   truck.busy = true
   truck.location = 'in transit'
   lot.location = truck.id
   offer.status = 'booked'
   w.trips.push({ ...(automatic ? { automatic: true as const } : {}), actor, company, truckId, offerId, arrival, departure: w.day, lotId: lot.id, kg: lot.kg })
-  Object.assign(world, w)
+  w.offers = [...w.offers]
 }
 
 export interface Receipt extends Trip {
@@ -72,6 +76,10 @@ export interface Receipt extends Trip {
 }
 
 function finishDay(w: World) {
+  if (w.market && w.day.endsWith('-01')) {
+    const cutoff = Date.parse(w.day) - 30 * 86400000
+    w.offers = w.offers.filter(o => o.status !== 'delivered' || Date.parse(o.posted!) >= cutoff)
+  }
   production(w)
   reorder(w)
   if (w.rules.length) {
@@ -110,7 +118,7 @@ export function advanceDay(world: World) {
     dividends(world)
     return
   }
-  const w = structuredClone(world)
+  const w = world
   w.day = day
   for (const trip of w.trips.filter(t => t.arrival === day)) {
     const offer = w.offers.find(o => o.id === trip.offerId)!
@@ -121,6 +129,10 @@ export function advanceDay(world: World) {
     }
     settle(w, offer.id)
     lot.location = offer.mill
+    if (w.market) {
+      lot.basis = (lot.basis ?? 0) + offer.fee
+      w.market.costs[offer.mill].inventory += offer.fee
+    }
     offer.status = 'delivered'
     truck.busy = false
     truck.location = offer.origin
@@ -133,5 +145,5 @@ export function advanceDay(world: World) {
   windUp(w)
   updateExchange(w)
   dividends(w)
-  Object.assign(world, w)
+  w.offers = [...w.offers]
 }

@@ -20,12 +20,27 @@ export function available(w: World, actor: Actor) {
   return w.holds.reduce((sum, h) => h.from === actor ? sum - h.ore : sum, unlocked)
 }
 
-function validate(w: World, t: Transfer) {
-  if (!t.ref || w.ledger.some(entry => entry.ref === t.ref)) throw Error('Duplicate or missing reference')
+// The journal is append-only. A new journal (including a restored one) builds
+// its own reference index. The index never participates in saved state.
+const indexes = new WeakMap<Entry[], { size: number, refs: Set<string> }>()
+
+export function recorded(w: World, ref: string) {
+  let index = indexes.get(w.ledger)
+  if (!index || index.size > w.ledger.length) {
+    index = { size: 0, refs: new Set<string>() }
+    indexes.set(w.ledger, index)
+  }
+  while (index.size < w.ledger.length) index.refs.add(w.ledger[index.size++].ref)
+  return index.refs.has(ref)
+}
+
+export function validate(w: World, t: Transfer) {
+  if (!t.ref || recorded(w, t.ref)) throw Error('Duplicate or missing reference')
   if (t.from === t.to || !Object.hasOwn(w.cash, t.from) || !Object.hasOwn(w.cash, t.to)) {
     throw Error('Invalid accounts')
   }
   if (!Number.isSafeInteger(t.ore) || t.ore <= 0) throw Error('Invalid amount')
+  if (!Number.isSafeInteger(w.cash[t.to]! + t.ore)) throw Error('Balance overflow')
   if (available(w, t.from) < t.ore) throw Error('Insufficient funds')
 }
 

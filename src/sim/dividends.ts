@@ -1,5 +1,5 @@
 import { lastDay, nextDay } from './calendar'
-import { available, pay } from './ledger'
+import { available, pay, validate } from './ledger'
 import { controls, millAccounts, mills, type Register } from './ownership'
 import { accounts } from './statement'
 import { fleetPolicy } from '../data/campaign'
@@ -21,8 +21,7 @@ export function register(w: World, issuer: Issuer): Register {
 export function distributable(w: World, issuer: Issuer) {
   const earnings = issuer === 'nord'
     ? accounts(w, w.day.slice(0,7)).equity - opening.nord - fleetPolicy.openingValue
-    : millAccounts(w, issuer).profit - w.ledger.reduce((n,e) =>
-      e.from === issuer && e.ref.startsWith('div-') ? n + e.ore : n, 0)
+    : millAccounts(w, issuer).profit - w.market!.costs[issuer].dividends
   return Math.max(0, Math.floor(Math.min(earnings, available(w, issuer)) / register(w, issuer).issued))
 }
 
@@ -40,21 +39,20 @@ export function declare(w: World, actor: Actor, issuer: Issuer, perShare: number
 function distribute(w: World, issuer: Issuer, perShare: number) {
   const book = register(w, issuer)
   if (perShare <= 0 || perShare > distributable(w, issuer)) return
-  const draft = { ...w, cash: { ...w.cash }, ledger: [...w.ledger] }
-  for (const [owner, count] of Object.entries(book.holders)) {
-    if (!count) continue
-    pay(draft, { from: issuer, to: owner as Actor, ore: count * perShare,
-      ref: `div-${issuer}-${w.day}-${owner}` })
-  }
-  w.cash = draft.cash
-  w.ledger = draft.ledger
+  const payments = Object.entries(book.holders).filter(([,n]) => n > 0).map(([owner,count]) => ({
+    from: issuer, to: owner as Actor, ore: count * perShare, ref: `div-${issuer}-${w.day}-${owner}`,
+  }))
+  for (const payment of payments) validate(w, payment)
+  for (const payment of payments) pay(w, payment)
+  if (issuer !== 'nord') w.market!.costs[issuer].dividends += perShare * book.issued
 }
 
 export function dividends(w: World) {
   if (!w.market) return
   for (const issuer of ['nord' as const, ...mills]) {
     const decision = w.market.decisions.find((d): d is Decision => 'perShare' in d && d.issuer === issuer && nextDay(d.day) === w.day)
-    if (w.ledger.some(e => e.ref.startsWith(`div-${issuer}-${w.day}-`))) continue
+    if (!decision && (issuer === 'nord' || !w.day.endsWith('-01'))) continue
+    if (w.ledger.slice(-12).some(e => e.ref.startsWith(`div-${issuer}-${w.day}-`))) continue
     if (decision) distribute(w, issuer, decision.perShare)
     else if (issuer !== 'nord' && w.day.endsWith('-01') && !controls(register(w, issuer), 'player')) {
       // Retain the mill's opening working capital and at least 75% of earnings.

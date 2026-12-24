@@ -8,15 +8,32 @@ import { firstDay, lastDay } from './calendar'
 import { advanceDay, book } from './freight'
 import { newWorld, type World } from './world'
 
-const version = 8
+const version = 9
+
+function commands(saved: World) {
+  const orders = [...saved.receipts, ...saved.trips].filter(t => t.company === 'nord' && !t.automatic)
+  const manual = new Set(orders.map(t => t.offerId))
+  const actions = saved.ledger.filter(e => (e.to === 'nord' && e.type === 'reserve' && manual.has(e.ref)) ||
+    e.ref.startsWith('shares-') || e.ref === 'truck-loan' || e.ref.startsWith('buy-truck-') ||
+    e.ref.startsWith('resale-') || (e.ref.startsWith('arrears-') && e.ref.endsWith(':principal')))
+  return { orders, actions }
+}
 
 export function save(world: World) {
-  return JSON.stringify({ version, world })
+  // Rebuild automatic entries during replay instead of filling browser storage.
+  const snapshot = { ...world, ledger: commands(world).actions,
+    receipts: world.receipts.filter(r => r.company === 'nord' && !r.automatic),
+    market: world.market && { ...world.market, goods: [] } }
+  return JSON.stringify({ version, world: snapshot })
 }
 
 export function restore(raw: string): World {
   const data = JSON.parse(raw)
-  if ([1,2,3,4,5,6,7].includes(data?.version) && data.world?.scenario === 'freight') data.version = version
+  if ([1,2,3,4,5,6,7,8].includes(data?.version) && data.world?.scenario === 'freight') {
+    const { nextId, ...old } = data.world
+    data.world = JSON.parse(save({ ...newWorld(), ...old, nextId })).world
+    data.version = version
+  }
   if (data?.version !== version) throw Error('Unsupported save version. Use the original game version.')
   const saved: World = data.world
   if (!saved || typeof saved.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(saved.day) ||
@@ -28,11 +45,7 @@ export function restore(raw: string): World {
   validateShares(saved)
   if (!Number.isSafeInteger(saved.seed) || saved.seed < 0) throw Error('Invalid seed')
   const w = newWorld(saved.scenario, saved.seed)
-  if (saved.scenario === 'freight' && !saved.rules) saved.rules = []
-  const orders = [...saved.receipts, ...saved.trips].filter(t => t.company === 'nord')
-  const automated = new Set(orders.filter(t => t.automatic).map(t => t.offerId))
-  const actions = saved.ledger.filter(e => (e.to === 'nord' && e.type === 'reserve' && !automated.has(e.ref)) ||
-    e.ref.startsWith('shares-') || e.ref === 'truck-loan' || e.ref.startsWith('buy-truck-') || e.ref.startsWith('resale-') || (e.ref.startsWith('arrears-') && e.ref.endsWith(':principal')))
+  const { orders, actions } = commands(saved)
   const decisions = [...(saved.market?.decisions ?? []), ...saved.rules]
     .sort((a,b) => a.day.localeCompare(b.day) || a.position - b.position)
   let pending = 0

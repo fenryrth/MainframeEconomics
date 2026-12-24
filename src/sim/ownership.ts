@@ -37,20 +37,7 @@ export function controls(register: Register, actor: Actor) {
 }
 
 export function millAccounts(w: World, mill: Mill) {
-  const payments = w.ledger.filter(e => e.from === mill && e.type !== 'reserve')
-  const cost = new Map(payments.map(e => [e.ref, e.ore]))
-  let inventory = 0
-  let expenses = 0
-  // Opening grain has no recorded purchase price. Capitalise grain, freight
-  // and milling by lot until the flour is sold.
-  for (const offer of w.offers.filter(o => o.mill === mill)) {
-    const id = offer.lotId
-    const basis = (cost.get('buy-' + id) ?? 0) + (cost.get(offer.id) ?? 0) + (cost.get('mill-' + id) ?? 0)
-    if (w.lots.some(l => l.id === id)) inventory += basis
-    else expenses += basis
-  }
-  const revenue = w.ledger.filter(e => e.to === mill && e.ref.startsWith('sale-'))
-    .reduce((n,e) => n + e.ore, 0)
+  const { revenue, expenses, inventory } = w.market!.costs[mill]
   return { revenue, expenses, inventory, profit: revenue - expenses }
 }
 
@@ -74,8 +61,8 @@ export function security(w: World, mill: Mill) {
     const costs = new Map(w.ledger.filter(e => e.from === mill && e.type !== 'reserve').map(e => [e.ref, e.ore]))
     for (const sale of w.ledger.filter(e => e.to === mill && e.ref.startsWith('sale-') && Date.parse(e.day) > cutoff)) {
       const lot = sale.ref.slice(5)
-      const offer = w.offers.find(o => o.lotId === lot)!
-      annual += sale.ore - (costs.get('buy-' + lot) ?? 0) - (costs.get(offer.id) ?? 0) - (costs.get('mill-' + lot) ?? 0)
+      const offer = w.receipts.find(o => o.lotId === lot)!
+      annual += sale.ore - (costs.get('buy-' + lot) ?? 0) - (costs.get(offer.offerId) ?? 0) - (costs.get('mill-' + lot) ?? 0)
     }
   }
   const pe = last && annual > 0 ? last.price * w.market!.books[mill].issued / annual : undefined

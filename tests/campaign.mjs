@@ -9,7 +9,7 @@ const { configure } = await load('dispatch')
 const { advanceDay } = await load('freight')
 const { available } = await load('ledger')
 const { validateShares } = await load('ownership')
-const { save } = await load('save')
+const { save, restore } = await load('save')
 const { lastDay } = await load('calendar')
 await server.close()
 
@@ -45,10 +45,12 @@ function run(seed, auto) {
     assert.equal(w.trucks.length, 4)
     assert.equal(w.holds.length, w.trips.length)
   }
-  const state = save(w)
+  const state = JSON.stringify(w)
+  const compact = save(w)
+  assert.ok(JSON.stringify(restore(compact)) === state, 'End save diverged')
   return { state, metrics: { seed, auto, cash: w.cash, grain, flour, yearly, deliveries, lastDelivery,
     longest, pending: w.trips.length, open: w.offers.filter(o => o.status === 'open').length,
-    listings: w.market.orders.length, postings: w.ledger.length, bytes: Buffer.byteLength(state) } }
+    listings: w.market.orders.length, postings: w.ledger.length, bytes: Buffer.byteLength(compact), memoryBytes: Buffer.byteLength(state) } }
 }
 
 mkdirSync('test-results', { recursive: true })

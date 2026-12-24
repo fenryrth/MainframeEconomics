@@ -20,6 +20,7 @@ export interface Lot {
   owner: Actor
   location: string
   product: 'grain' | 'flour'
+  basis?: number
   kg: number
 }
 
@@ -38,6 +39,10 @@ export function newWorld(scenario: 'freight' | 'campaign' = 'freight', seed = 19
     cash: { ...opening, ...(scenario === 'campaign' ? capital : {}) },
     market: scenario === 'campaign' ? {
       books: registers(),
+      costs: {
+        odense: { revenue: 0, inventory: 0, expenses: 0, dividends: 0 },
+        aalborg: { revenue: 0, inventory: 0, expenses: 0, dividends: 0 },
+      },
       orders: [] as Listing[],
       trades: [] as Trade[],
       decisions: [] as (Decision | { day: string, position: number, issuer: Mill, limit: number })[],

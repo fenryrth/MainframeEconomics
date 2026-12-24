@@ -33,6 +33,8 @@ export function buyGrain(w: World, mill: Mill) {
   const ref = 'buy-' + lot.id
   pay(w, { from: mill, to: 'farm', ore: field.grainPrice, ref })
   lot.owner = mill
+  lot.basis = field.grainPrice
+  w.market.costs[mill].inventory += field.grainPrice
   w.market.goods.push({ day: w.day, ref, lotId: lot.id, kg: lot.kg, type: 'purchase', from: 'farm', to: mill })
   return lot
 }
@@ -47,6 +49,8 @@ export function processGrain(w: World, mill: Mill) {
     const ref = 'mill-' + grain.id
     pay(w, { from: mill, to: 'households', ore: millWage, ref })
     grain.product = 'flour'
+    grain.basis = (grain.basis ?? 0) + millWage
+    w.market.costs[mill].inventory += millWage
     w.market.goods.push({ day: w.day, ref, lotId: grain.id, kg: grain.kg,
       type: 'mill', from: 'grain', to: 'flour' })
   }
@@ -54,6 +58,10 @@ export function processGrain(w: World, mill: Mill) {
   if (!flour || available(w, 'households') < flourPrice) return
   const ref = 'sale-' + flour.id
   pay(w, { from: 'households', to: mill, ore: flourPrice, ref })
+  const costs = w.market.costs[mill]
+  costs.revenue += flourPrice
+  costs.inventory -= flour.basis!
+  costs.expenses += flour.basis!
   flour.owner = 'households'
   const goods = { day: w.day, ref, lotId: flour.id, kg: flour.kg }
   w.market.goods.push({ ...goods, type: 'sale', from: mill, to: 'households' })
