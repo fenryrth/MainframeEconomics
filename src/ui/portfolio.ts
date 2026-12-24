@@ -1,8 +1,9 @@
+import { acceptListing } from '../sim/exchange'
 import { controls, millAccounts, mills } from '../sim/ownership'
 import type { World } from '../sim/world'
 import { date, money } from './format'
 
-export function portfolio(dialog: HTMLDialogElement, w: World) {
+export function portfolio(dialog: HTMLDialogElement, w: World, refresh: () => void) {
   const market = w.market!
   dialog.className = 'market books'
   const holdings = mills.map(mill => {
@@ -27,8 +28,28 @@ export function portfolio(dialog: HTMLDialogElement, w: World) {
     <table><thead><tr><th>MILL</th><th>REVENUE</th><th>COST</th><th>STOCK</th><th>PROFIT</th></tr></thead>
       <tbody>${stats.join('')}</tbody></table>
     <h3>HOUSEHOLDS · OPEN ORDERS</h3>
-    ${market.orders.map(o => `<div>${o.mill.toUpperCase()} · ${o.side.toUpperCase()} · ${o.count} × ${money(o.price)} · EXPIRES ${date(o.expires)}</div>`).join('') || 'NO ORDERS'}
+    ${market.orders.map(o => {
+      const total = o.count * o.price
+      const buying = o.side === 'ask'
+      return `<details class="order"><summary>${buying ? 'BUY' : 'SELL'} ${o.mill.toUpperCase()} · ${o.count} × ${money(o.price)} · EXPIRES ${date(o.expires)}</summary>
+        <div>PRIVATE ${buying ? '←' : '→'} HOUSEHOLDS · ${o.count} SHARES</div>
+        <div>TOTAL ${money(total)} · CASH AFTER ${money(w.cash.player + (buying ? -total : total))}</div>
+        <button data-order="${o.id}">[CONFIRM ${buying ? 'BUY' : 'SALE'}]</button><div role="alert"></div></details>`
+    }).join('') || 'NO ORDERS'}
     <button id="close">[ESC] BACK</button>`
   dialog.querySelector<HTMLButtonElement>('#close')!.onclick = () => dialog.close()
-  dialog.showModal()
+  dialog.querySelectorAll<HTMLButtonElement>('[data-order]').forEach(button => {
+    button.onclick = () => {
+      try {
+        acceptListing(w, 'player', button.dataset.order!)
+      } catch (error) {
+        button.nextElementSibling!.textContent = 'ERROR · ' + (error as Error).message
+        return
+      }
+      refresh()
+      portfolio(dialog, w, refresh)
+    }
+  })
+  if (!dialog.open) dialog.showModal()
+  else dialog.querySelector<HTMLButtonElement>('#close')!.focus()
 }

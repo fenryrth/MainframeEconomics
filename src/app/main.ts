@@ -80,7 +80,7 @@ function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
   personal.hidden = !world.market
   personal.onclick = () => {
     change(true)
-    portfolio(root.querySelector('dialog')!, world)
+    portfolio(root.querySelector('dialog')!, world, render)
   }
   const accounts = root.querySelector<HTMLButtonElement>('#accounts')!
   accounts.onclick = () => {

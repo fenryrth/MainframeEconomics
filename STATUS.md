@@ -1,8 +1,8 @@
 # Næste arbejdspunkt
 
-- **Næste** · [E03](docs/tasks/E.md#e03)
-- **Færdigt** · E03a – Privat handel med hele bud og afstemt ejerbog.
-- **Første handling** · Åbn handelsvilkår og bekræft fra porteføljen.
-- **Seneste test** · Typecheck og 9 målrettede test. 10 aktier à 12 DKK begge veje. Udsteders kasse uændret, udløb og manglende penge uden delændringer.
-- **Åbne deltrin eller blokeringer** · E03b – visning og browserkontrol.
-- **Næste spilbare mål** · E03 giver privat aktiehandel.
+- **Næste** · [E04](docs/tasks/E.md#e04)
+- **Færdigt** · E03b – Privat handel fra porteføljen med samlet pris og restbeløb.
+- **Første handling** · Beregn investorpriser og vis kurshistorik baseret på faktiske handler.
+- **Seneste test** · Typecheck og Chromium ved 1280 × 720 og 1600 × 1360 mod 09. Køb og salg af 10 aktier til 12 DKK, beholdning, saldo og genoptagelse.
+- **Åbne deltrin eller blokeringer** · Ingen.
+- **Næste spilbare mål** · E04 viser pris og risiko.
