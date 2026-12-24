@@ -1,7 +1,7 @@
 import { reorder } from './market'
 import { production } from './production'
 import { lastDay, nextDay } from './calendar'
-import { pay, reserve, settle } from './ledger'
+import { available, pay, reserve, settle } from './ledger'
 import { quote } from './offers'
 import type { Actor, Mill, World } from './world'
 
@@ -64,13 +64,32 @@ export interface Receipt extends Trip {
   net: number
 }
 
+function finishDay(w: World) {
+  if (!w.market) return
+  production(w)
+  reorder(w)
+  const truck = w.trucks.find(t => t.owner === 'west')
+  if (!truck || truck.busy) return
+  // Highest net per day first. Stable ordering breaks ties by publication order.
+  const offer = w.offers.filter(o => o.status === 'open' && o.deadline && o.deadline <= w.day &&
+    o.fee > o.wage && o.wage <= available(w, 'west') && o.fee <= available(w, o.mill) &&
+    o.kg <= truck.capacityKg && o.origin === truck.location)
+    .sort((a,b) => quote(b, truck).perDay - quote(a, truck).perDay)[0]
+  if (!offer) return
+  let arrival = w.day
+  for (let i = 0; i < offer.days; i++) {
+    if (arrival === lastDay) return
+    arrival = nextDay(arrival)
+  }
+  book(w, { actor: 'households', company: 'west', truckId: truck.id, offerId: offer.id })
+}
+
 export function advanceDay(world: World) {
   if (world.day === lastDay) return
   const day = nextDay(world.day)
   if (!world.trips.some(t => t.arrival === day)) {
     world.day = day
-    production(world)
-    reorder(world)
+    finishDay(world)
     return
   }
   const w = structuredClone(world)
@@ -91,7 +110,6 @@ export function advanceDay(world: World) {
     w.receipts.push({ ...trip, mill, fee, wage, net: quote(offer, truck).net })
   }
   w.trips = w.trips.filter(t => t.arrival !== day)
-  production(w)
-  reorder(w)
+  finishDay(w)
   Object.assign(world, w)
 }

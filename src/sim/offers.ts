@@ -1,3 +1,5 @@
+import { graceDays } from '../data/campaign'
+import { firstDay, nextDay } from './calendar'
 import { routes } from '../data/freight'
 import type { Mill, World } from './world'
 
@@ -10,13 +12,19 @@ export interface Offer {
   days: number
   fee: number
   wage: number
+  deadline?: string
   stockAtBid?: number
   status: 'open' | 'booked' | 'delivered'
 }
 
-export function initialOffers(): Offer[] {
+export function deadline(day: string) {
+  for (let i = 0; i < graceDays; i++) day = nextDay(day)
+  return day
+}
+
+export function initialOffers(campaign = false): Offer[] {
   return routes.map(route => ({
-    ...route, id: 'offer-' + route.mill, lotId: 'grain-' + route.mill,
+    ...route, deadline: campaign ? deadline(firstDay) : undefined, id: 'offer-' + route.mill, lotId: 'grain-' + route.mill,
     origin: 'aarhus', kg: 10_000, status: 'open',
   }))
 }

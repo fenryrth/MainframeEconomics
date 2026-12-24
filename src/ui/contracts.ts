@@ -8,9 +8,10 @@ export function contracts(root: HTMLElement, world: World, refresh: () => void) 
   const panel = root.querySelector('section')!
   const dialog = root.querySelector('dialog')!
   const truck = world.trucks[0]
-  const trip = world.trips[0]
+  const trip = world.trips.find(t => t.company === 'nord')
+  const rival = world.trips.find(t => t.company === 'west')
   const offers = world.offers.filter(o => o.status === 'open')
-  const receipt = world.receipts.at(-1)
+  const receipt = world.receipts.filter(r => r.company === 'nord').at(-1)
   const rows = offers.map((offer, i) => {
     const { net, perDay } = quote(offer, truck)
     return `<tr>
@@ -18,6 +19,7 @@ export function contracts(root: HTMLElement, world: World, refresh: () => void) 
       <td>${offer.kg / 1000} t</td><td>${offer.days}</td>
       <td>${amount(offer.fee)}</td><td>${amount(offer.wage)}</td>
       <td>${amount(net)}</td><td>${amount(perDay)}</td>
+      ${offer.deadline ? `<td>${date(offer.deadline)}</td>` : ''}
     </tr>`
   })
   panel.innerHTML = `
@@ -25,9 +27,10 @@ export function contracts(root: HTMLElement, world: World, refresh: () => void) 
       <strong>${trip ? 'IN TRANSIT' : 'AVAILABLE · AARHUS'}</strong></div>
     ${trip ? `<p role="status">${trip.kg / 1000} t GRAIN → ${world.offers.find(o => o.id === trip.offerId)!.mill.toUpperCase()}
       · ARRIVAL ${date(trip.arrival)}</p>` : ''}
+    ${rival ? `<p class="hint">WEST FREIGHT TOOK ${world.offers.find(o => o.id === rival.offerId)!.mill.toUpperCase()} · ${date(rival.departure)}</p>` : ''}
     <fieldset><legend>CONTRACTS · AARHUS · GRAIN · DKK</legend>
       ${rows.length ? `<table>
-        <thead><tr><th>TO</th><th>CARGO</th><th>DAYS</th><th>FEE</th><th>WAGE</th><th>NET</th><th>NET/DAY</th></tr></thead>
+        <thead><tr><th>TO</th><th>CARGO</th><th>DAYS</th><th>FEE</th><th>WAGE</th><th>NET</th><th>NET/DAY</th>${world.market ? '<th>WEST FROM</th>' : ''}</tr></thead>
         <tbody>${rows.join('')}</tbody></table>` : 'NO OPEN CONTRACTS'}
     </fieldset>
     <p class="hint">${trip ? 'TRUCK BUSY · CONTRACTS LOCKED UNTIL ARRIVAL' :
@@ -47,6 +50,7 @@ export function contracts(root: HTMLElement, world: World, refresh: () => void) 
     const mill = offer.mill.toUpperCase()
     dialog.innerHTML = `
       <h2 id="terms">NORD FREIGHT · TRUCK 01</h2>
+      ${offer.deadline ? `<div>WEST FREIGHT CAN BOOK FROM ${date(offer.deadline)}</div>` : ''}
       <p>${offer.stockAtBid === undefined ? "OPENING CONTRACT" : `STOCK AT BID · ${offer.stockAtBid / 1000} t OF ${targetKg / 1000} t TARGET`}</p>
       <p>AARHUS → ${mill} · ${offer.kg / 1000} t GRAIN · ${offer.days} DAYS</p>
       <dl>

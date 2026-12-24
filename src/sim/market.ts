@@ -1,3 +1,4 @@
+import { deadline } from './offers'
 import { bids, field, millWage, targetKg } from '../data/campaign'
 import { routes } from '../data/freight'
 import { available } from './ledger'
@@ -28,7 +29,7 @@ export function reorder(w: World) {
     const lot = buyGrain(w, mill)
     if (!lot) return
     w.offers = [...w.offers, {
-      ...route, fee, id: 'offer-' + w.nextId++, lotId: lot.id, origin: lot.location,
+      ...route, fee, deadline: deadline(w.day), id: 'offer-' + w.nextId++, lotId: lot.id, origin: lot.location,
       kg: lot.kg, status: 'open', stockAtBid: kg,
     }]
     return

@@ -35,7 +35,7 @@ export function newWorld(scenario: 'freight' | 'campaign' = 'freight') {
     nordShares: { player: 100 },
     trucks: scenario === 'campaign' ? [truck, { ...truck, id: 'west-01', owner: 'west' }] : [truck],
     lots,
-    offers: initialOffers(),
+    offers: initialOffers(scenario === 'campaign'),
     trips: [] as Trip[],
     receipts: [] as Receipt[],
   }

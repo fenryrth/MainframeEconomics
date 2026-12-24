@@ -2,7 +2,7 @@ import { firstDay, lastDay } from './calendar'
 import { advanceDay, book } from './freight'
 import { newWorld, type World } from './world'
 
-const version = 1
+const version = 2
 
 export function save(world: World) {
   return JSON.stringify({ version, world })
@@ -10,6 +10,7 @@ export function save(world: World) {
 
 export function restore(raw: string): World {
   const data = JSON.parse(raw)
+  if (data?.version === 1 && data.world?.scenario === 'freight') data.version = version
   if (data?.version !== version) throw Error('Unsupported save version. Use the original game version.')
   const saved: World = data.world
   if (!saved || typeof saved.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(saved.day) ||
@@ -19,7 +20,7 @@ export function restore(raw: string): World {
   // trusted simulation if all balances, references and pending actions match.
   if (saved.scenario !== 'freight' && saved.scenario !== 'campaign') throw Error('Unknown scenario')
   const w = newWorld(saved.scenario)
-  const orders = [...saved.receipts, ...saved.trips]
+  const orders = [...saved.receipts, ...saved.trips].filter(t => t.company === 'nord')
   let index = 0
   while (true) {
     while (index < orders.length && orders[index].departure === w.day) {
