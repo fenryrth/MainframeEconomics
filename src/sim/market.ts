@@ -10,6 +10,12 @@ export function stock(w: World, mill: Mill) {
   return w.lots.filter(l => l.owner === mill && l.location === mill).reduce((s, l) => s + l.kg, 0)
 }
 
+// Stock orders can tie up cash even when the displayed balance exceeds the price.
+export function blockedFlourBudget(w: World) {
+  const budget = available(w, 'households')
+  if (budget < flourPrice && w.lots.some(l => l.product === 'flour')) return budget
+}
+
 export function bid(mill: Mill, kg: number, budget: number) {
   const { min, max } = bids[mill]
   if (kg >= targetKg || budget < min) return

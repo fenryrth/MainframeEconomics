@@ -1,5 +1,5 @@
 import { flourPrice, targetKg } from '../data/campaign'
-import { recentBids, recentPayments, stock } from '../sim/market'
+import { blockedFlourBudget, recentBids, recentPayments, stock } from '../sim/market'
 import type { World } from '../sim/world'
 import { date, money } from './format'
 
@@ -37,13 +37,13 @@ export function showMarket(dialog: HTMLDialogElement, w: World) {
     return `<div class="${mill}">${mill.toUpperCase()} · ${(kg - flour)/1000} t GRAIN · ${flour/1000} t FLOUR
       · ${latest ? date(latest.day) + ' · ' + money(latest.fee) : 'NO RECENT BID'}</div>`
   })
-  const blocked = w.cash.households < flourPrice && w.lots.some(l => l.product === 'flour')
+  const budget = blockedFlourBudget(w)
   dialog.className = 'market'
   dialog.innerHTML = `
     <h2 id="terms">MARKET SNAPSHOT · ${date(w.day)}</h2>
     <p>STOCK · TARGET ${targetKg/1000} t PER MILL / LATEST BID</p>
     ${mills.join('')}
-    ${blocked ? `<div role="alert">UNSOLD FLOUR · HOUSEHOLDS HAVE ${money(w.cash.households)} / NEED ${money(flourPrice)}</div>` : ''}
+    ${budget !== undefined ? `<div role="alert">UNSOLD FLOUR · HOUSEHOLDS FREE ${money(budget)} / NEED ${money(flourPrice)}</div>` : ''}
     <h3>FREIGHT BIDS · LAST 30 DAYS</h3>${chart(w)}
     <h3>LATEST PAYMENTS</h3>
     ${payments.length ? payments.map(e => `<div class="payment">

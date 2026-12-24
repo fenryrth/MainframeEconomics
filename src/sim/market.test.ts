@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { advanceDay, book } from './freight'
-import { bid, recentBids, recentPayments, farmBonus } from './market'
+import { post, updateExchange } from './exchange'
+import { bid, blockedFlourBudget, recentBids, recentPayments, farmBonus } from './market'
 import { restore, save } from './save'
 import { newWorld } from './world'
 
@@ -76,4 +77,17 @@ test('farm workers receive only cash above the production reserve', () => {
   expect(w.cash.farm).toBe(150000)
   expect(w.cash.households).toBe(505000)
   expect(w.ledger).toHaveLength(1)
+})
+
+test('unsold flour warning uses unreserved funds until the share bid expires', () => {
+  const w = newWorld('campaign')
+  w.cash.households = 65000
+  post(w, { id: 'reserved', side: 'bid', owner: 'households', mill: 'odense',
+    price: 1200, count: 10, expires: '1950-01-08' })
+  expect(blockedFlourBudget(w)).toBeUndefined()
+  w.lots[0].product = 'flour'
+  expect(blockedFlourBudget(w)).toBe(53000)
+  w.day = '1950-01-08'
+  updateExchange(w)
+  expect(blockedFlourBudget(w)).toBeUndefined()
 })
