@@ -1,3 +1,4 @@
+import { showTitle } from '../ui/title'
 import { report } from '../ui/report'
 import { upgrade } from '../data/campaign'
 import { portfolio } from '../ui/portfolio'
@@ -155,7 +156,7 @@ function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
   else pause.focus()
 }
 
-menu()
+showTitle(root, menu)
 
 // A click on empty space (including the second half of a double click after
 // closing a dialog) leaves focus on the document, outside the terminal.

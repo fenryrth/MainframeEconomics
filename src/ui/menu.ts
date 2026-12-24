@@ -1,3 +1,4 @@
+import { showTitle } from './title'
 import { release } from '../app/version'
 
 const choices = [
@@ -45,16 +46,7 @@ export function showMenu(root: HTMLElement, start: () => void, resume: Resume, s
       select(i)
       if (i === 0) start()
       if (i === 1) resume.run?.()
-      if (i === 4) {
-        root.className = 'title'
-        root.innerHTML = `${logo}<button>ENTER MAINFRAME</button>`
-        const enter = root.querySelector('button')!
-        enter.onclick = () => showMenu(root, start, resume, i)
-        enter.focus()
-        root.onkeydown = event => {
-          if (event.key === 'Escape') enter.click()
-        }
-      }
+      if (i === 4) showTitle(root, () => showMenu(root, start, resume, i))
     }
   })
   const crt = root.querySelector<HTMLButtonElement>('footer button')!
