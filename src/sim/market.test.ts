@@ -10,6 +10,7 @@ test('bids rise with shortage, limited by funds, target and maximum', () => {
   expect(bid('odense', 0, 26000)).toBe(26000)
   expect(bid('odense', 0, 24999)).toBeUndefined()
   expect(bid('odense', 20000, 100000)).toBeUndefined()
+  expect(bid('aalborg', 0, 100000)).toBe(40000)
 })
 
 test('deliver two successive loads, never order a second in transit', () => {
@@ -60,7 +61,8 @@ test('90 days of competition conserve money and reconcile each product daily', (
   expect(dividends).toBe(25860)
   const bonuses = w.ledger.filter(e => e.ref.startsWith('farm-bonus-')).reduce((n,e) => n + e.ore, 0)
   expect(bonuses).toBe(18360)
-  expect(w.cash.households).toBe(525000 + dividends + bonuses)
+  expect(w.receipts.filter(r => r.mill === 'aalborg' && r.fee === 40000)).toHaveLength(13)
+  expect(w.cash.households).toBe(525000 + dividends + bonuses - 13 * 10000)
   expect(w.cash.west).toBe(200000)
 })
 

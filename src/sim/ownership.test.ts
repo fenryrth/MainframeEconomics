@@ -55,7 +55,7 @@ test('each trade immediately updates control, including stale dialogs', () => {
   expect(change).toThrow()
   expect(w.market!.books.odense.holders.player).toBe(50)
   expect(maximum(w, 'odense')).toBe(29000)
-  expect(maximum(w, 'aalborg')).toBe(50000)
+  expect(maximum(w, 'aalborg')).toBe(40000)
   expect(w.nordShares.player).toBe(100)
   expect(restore(save(w))).toEqual(w)
 })

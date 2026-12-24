@@ -45,11 +45,12 @@ function run(seed, auto) {
     assert.equal(w.trucks.length, 4)
     assert.equal(w.holds.length, w.trips.length)
   }
+  const nordFinalYear = w.receipts.filter(r => r.company === 'nord' && r.arrival.startsWith('2050')).length
   const state = JSON.stringify(w)
   const compact = save(w)
   assert.ok(JSON.stringify(restore(compact)) === state, 'End save diverged')
   return { state, metrics: { seed, auto, cash: w.cash, grain, flour, yearly, deliveries, lastDelivery,
-    longest, pending: w.trips.length, open: w.offers.filter(o => o.status === 'open').length,
+    longest, nordFinalYear, pending: w.trips.length, open: w.offers.filter(o => o.status === 'open').length,
     listings: w.market.orders.length, postings: w.ledger.length, bytes: Buffer.byteLength(compact), memoryBytes: Buffer.byteLength(state) } }
 }
 

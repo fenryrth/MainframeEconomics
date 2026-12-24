@@ -1,6 +1,6 @@
 import { maximum } from './ownership'
 import { deadline } from './offers'
-import { capital, bids, field, millWage, targetKg } from '../data/campaign'
+import { capital, bids, field, flourPrice, millWage, targetKg } from '../data/campaign'
 import { routes } from '../data/freight'
 import { available, pay } from './ledger'
 import { buyGrain } from './production'
@@ -25,7 +25,7 @@ export function reorder(w: World) {
     const { mill } = route
     if (w.offers.some(o => o.mill === mill && o.status !== 'delivered')) continue
     const kg = stock(w, mill)
-    const fee = bid(mill, kg, Math.min(maximum(w, mill), available(w, mill) - field.grainPrice - millWage))
+    const fee = bid(mill, kg, Math.min(flourPrice - field.grainPrice - millWage, maximum(w, mill), available(w, mill) - field.grainPrice - millWage))
     if (!fee) continue
     const lot = buyGrain(w, mill)
     if (!lot) return

@@ -8,7 +8,7 @@ export const flourPrice = 65_000
 export const targetKg = 20_000
 export const bids = {
   odense: { min: 25_000, max: 35_000 },
-  aalborg: { min: 30_000, max: 50_000 },
+  aalborg: { min: 30_000, max: 40_000 },
 }
 export const graceDays = 3
 export const truckLoan = { principal: 100_000, monthlyBps: 100, months: 10 }
