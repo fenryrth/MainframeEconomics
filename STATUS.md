@@ -1,8 +1,8 @@
 # Næste arbejdspunkt
 
-- **Næste** · [F01](docs/tasks/F.md#f01)
-- **Færdigt** · F01a – Automatisk booking med minimumsbidrag pr. bil.
-- **Første handling** · Tilføj valg i regnskabsvinduet og vis årsagen til afviste tilbud.
-- **Seneste test** · Typecheck og 4 målrettede test af pause, 110-grænse, løn, tabt kontrol og genoptagelse.
-- **Åbne deltrin eller blokeringer** · F01b – valg og browserkontrol.
-- **Næste spilbare mål** · F01 automatiserer gentagne fragter.
+- **Næste** · [F02](docs/tasks/F.md#f02)
+- **Færdigt** · F01b – Individuelle bookingregler i regnskabet.
+- **Første handling** · Tilføj et dateret teknologisk skift med konkret lagerbil hos forhandleren.
+- **Seneste test** · Typecheck og Chromium ved 1280 × 720 og 1600 × 1360 mod 09. Bil 01 ved minimum 110 DKK/dag, ingen ordre på pause, Odense ved næste trin og genoptagelse.
+- **Åbne deltrin eller blokeringer** · F02a – lager og dato. F02b – nyhed og sammenligning.
+- **Næste spilbare mål** · F02 giver et nyt bilvalg.

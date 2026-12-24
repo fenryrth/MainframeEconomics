@@ -1,3 +1,4 @@
+import { configure, dispatch } from '../sim/dispatch'
 import { purchase, resaleValue, sell } from '../sim/fleet'
 import { truckLoan, truckPrice } from '../data/campaign'
 import { borrow, inDefault, schedule, repayArrears } from '../sim/loan'
@@ -62,6 +63,13 @@ export function showAccounts(dialog: HTMLDialogElement, w: World, refresh: () =>
           TRANSFER TO DEALER
           <button data-sell="${t.id}">[CONFIRM SALE]</button>
           <div role="alert"></div></details>`).join('') : ''}
+      ${trading ? w.trucks.filter(t => t.owner === 'nord').map(t => {
+        const rule = w.rules.filter(r => r.truckId === t.id).at(-1)
+        return `<details class="auto"><summary>AUTO · ${t.id.toUpperCase()} · ${dispatch(w,t.id).reason}</summary>
+          <label>MIN NET/DAY DKK <input type="number" min="0" step="1" value="${(rule?.minimum ?? 11000)/100}"></label>
+          <button data-auto="${t.id}">[ENABLE]</button><button data-auto="${t.id}" data-off>[OFF]</button>
+          <div role="alert"></div></details>`
+      }).join('') : ''}
       <h3>VOUCHERS · POSTING DATE</h3>
       ${report.entries.map(e => `<details>
         <summary>${date(e.day)} · ${e.from.toUpperCase()} → ${e.to.toUpperCase()} · ${money(e.ore)}</summary>
@@ -80,6 +88,18 @@ export function showAccounts(dialog: HTMLDialogElement, w: World, refresh: () =>
           render()
         } catch (error) {
           button.nextElementSibling!.textContent = 'ERROR · ' + (error as Error).message
+        }
+      }
+    })
+    dialog.querySelectorAll<HTMLButtonElement>('[data-auto]').forEach(button => {
+      button.onclick = () => {
+        const input = button.parentElement!.querySelector('input')!
+        try {
+          configure(w, 'player', button.dataset.auto!, button.hasAttribute('data-off') ? null : input.valueAsNumber * 100)
+          refresh()
+          render()
+        } catch (e) {
+          button.parentElement!.querySelector('[role=alert]')!.textContent = 'ERROR · ' + (e as Error).message
         }
       }
     })
