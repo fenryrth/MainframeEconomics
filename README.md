@@ -15,7 +15,18 @@ Hvilken tur vælger du, hvis næste kontrakt kommer om to dage? I Mainframe Econ
 
 En økonomisimulator i realtid fra 1950 til og med 2050. Du styrer tiden og virksomhederne fra en grøn DOS-inspireret skærm med mus, tastatur, vinduer og grafer.
 
-**Projektstadie ved overdragelsen** · Design og arbejdsplan. Skærmen ovenfor er et regneeksempel. Se [aktuel status](STATUS.md) for implementering og seneste test.
+Skærmen ovenfor er et regneeksempel. Se [aktuel status](STATUS.md) for implementering og seneste test.
+
+## Start spillet
+
+Brug Node.js 24 LTS med npm. Kør følgende i projektmappen, og åbn den lokale adresse, som Vite viser.
+
+```sh
+npm ci
+npm run dev
+```
+
+Kør `npm run check` for typekontrol, test og produktionsbyg. Du kan også køre `npm run typecheck`, `npm test` og `npm run build` hver for sig.
 
 ## Start en kodende AI
 
