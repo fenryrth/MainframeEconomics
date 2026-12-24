@@ -1,3 +1,4 @@
+import { portfolio } from '../ui/portfolio'
 import { inDefault } from '../sim/loan'
 import { showAccounts } from '../ui/accounts'
 import { showMarket } from '../ui/market'
@@ -33,6 +34,7 @@ function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
     <section></section>
     <dialog aria-labelledby="terms"></dialog>
     <footer><button id="back">[ESC] MAIN MENU</button>
+      <button id="private-menu">[P] PRIVATE</button>
       <button id="accounts">[A] ACCOUNTS</button>
       <button id="market">[M] MARKET</button>
       <button id="save">[S] SAVE</button><small id="save-status" role="status"></small>
@@ -74,6 +76,12 @@ function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
   const timer = window.setInterval(() => clock.tick(), 25)
   pause.onclick = () => change(!clock.paused)
   controls.forEach(button => button.onclick = () => change(clock.paused, +button.dataset.speed!))
+  const personal = root.querySelector<HTMLButtonElement>('#private-menu')!
+  personal.hidden = !world.market
+  personal.onclick = () => {
+    change(true)
+    portfolio(root.querySelector('dialog')!, world)
+  }
   const accounts = root.querySelector<HTMLButtonElement>('#accounts')!
   accounts.onclick = () => {
     change(true)
@@ -112,6 +120,7 @@ function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
     const key = event.key
     if (/^[1-9]$/.test(key)) root.querySelectorAll<HTMLButtonElement>('tbody button')[+key - 1]?.click()
     else if (key.toLowerCase() === 'm' && world.market) marketButton.click()
+    else if (key.toLowerCase() === 'p' && world.market) personal.click()
     else if (key.toLowerCase() === 'a') accounts.click()
     else if (key.toLowerCase() === 's') saveButton.click()
     else if (key === 'Escape') back.click()
