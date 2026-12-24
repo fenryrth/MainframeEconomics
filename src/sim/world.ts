@@ -1,0 +1,28 @@
+import { opening } from '../data/freight'
+import { firstDay } from './calendar'
+
+export type Actor = keyof typeof opening
+export type Mill = 'odense' | 'aalborg'
+
+export interface Lot {
+  id: string
+  owner: Actor
+  location: string
+  product: 'grain'
+  kg: number
+}
+
+export function newWorld() {
+  const lots: Lot[] = (['odense', 'aalborg'] as const).map(owner => ({
+    id: 'grain-' + owner, owner, location: 'aarhus', product: 'grain', kg: 10_000,
+  }))
+  return {
+    day: firstDay,
+    cash: { ...opening },
+    nordShares: { player: 100 },
+    trucks: [{ id: 'truck-01', owner: 'nord', location: 'aarhus', capacityKg: 10_000, busy: false }],
+    lots,
+  }
+}
+
+export type World = ReturnType<typeof newWorld>

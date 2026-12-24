@@ -1,22 +1,23 @@
 import '../ui/terminal.css'
 import { showMenu } from '../ui/menu'
-import { firstDay, lastDay, nextDay } from '../sim/calendar'
+import { newWorld } from '../sim/world'
+import { date, money } from '../ui/format'
+import { lastDay, nextDay } from '../sim/calendar'
 import { Clock, speeds } from './clock'
 
 const root = document.querySelector('main')!
-const dateFormat = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric',
-})
 
 function start() {
-  let day = firstDay
+  const world = newWorld()
   root.className = 'workspace'
   root.innerHTML = `
     <header>
       <time></time>
       <button id="pause" aria-label="Pause or play"></button>
       ${speeds.map(s => `<button data-speed="${s}">[${s}×]</button>`).join('')}
+      <span style="margin-left:auto" id="private"></span>
     </header>
+    <p id="company"></p>
     <section></section>
     <footer><button id="back">[ESC] MAIN MENU</button>
       <span>[SPACE] PAUSE/PLAY</span><span>[±] SPEED</span></footer>`
@@ -24,15 +25,17 @@ function start() {
   const back = root.querySelector<HTMLButtonElement>('#back')!
   const controls = root.querySelectorAll<HTMLButtonElement>('[data-speed]')
   const clock = new Clock(() => {
-    day = nextDay(day)
+    world.day = nextDay(world.day)
     render()
-    return day !== lastDay
+    return world.day !== lastDay
   })
 
   function render() {
-    root.querySelector('time')!.textContent = dateFormat.format(new Date(day)).toUpperCase()
-    pause.textContent = day === lastDay ? 'END OF 2050' : clock.paused ? '|| PAUSED' : '> RUNNING'
-    pause.disabled = day === lastDay
+    root.querySelector('time')!.textContent = date(world.day)
+    root.querySelector('#private')!.textContent = 'PRIVATE  ' + money(world.cash.player)
+    root.querySelector('#company')!.textContent = 'NORD FREIGHT   CASH  ' + money(world.cash.nord)
+    pause.textContent = world.day === lastDay ? 'END OF 2050' : clock.paused ? '|| PAUSED' : '> RUNNING'
+    pause.disabled = world.day === lastDay
     controls.forEach(button => button.setAttribute('aria-pressed', String(+button.dataset.speed! === clock.speed)))
   }
   function change(paused: boolean, speed = clock.speed) {
