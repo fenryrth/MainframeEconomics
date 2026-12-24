@@ -69,7 +69,10 @@ function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
   pause.onclick = () => change(!clock.paused)
   controls.forEach(button => button.onclick = () => change(clock.paused, +button.dataset.speed!))
   const accounts = root.querySelector<HTMLButtonElement>('#accounts')!
-  accounts.onclick = () => showAccounts(root.querySelector('dialog')!, world)
+  accounts.onclick = () => {
+    change(true)
+    showAccounts(root.querySelector('dialog')!, world, render)
+  }
   const marketButton = root.querySelector<HTMLButtonElement>("#market")!
   marketButton.hidden = !world.market
   marketButton.onclick = () => showMarket(root.querySelector("dialog")!, world)
