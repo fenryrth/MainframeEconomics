@@ -1,3 +1,4 @@
+import { registers, validateShares } from './ownership'
 import type { Closure } from './insolvency'
 import type { Loan } from './loan'
 import { capital } from '../data/campaign'
@@ -24,14 +25,16 @@ export function newWorld(scenario: 'freight' | 'campaign' = 'freight') {
     id: 'grain-' + owner, owner, location: 'aarhus', product: 'grain', kg: 10_000,
   }))
   const truck = { id: 'truck-01', owner: 'nord', location: 'aarhus', capacityKg: 10_000, busy: false }
-  return {
+  const world = {
     day: firstDay,
     scenario,
     seed: 1950,
     randomPosition: 0,
     nextId: 1,
     cash: { ...opening, ...(scenario === 'campaign' ? capital : {}) },
-    market: scenario === 'campaign' ? { closure: undefined as Closure | undefined, loan: undefined as Loan | undefined, westShares: { households: 100 }, nextHarvest: firstDay, goods: [] as GoodsEntry[] } : undefined,
+    market: scenario === 'campaign' ? {
+      books: registers(),
+      closure: undefined as Closure | undefined, loan: undefined as Loan | undefined, westShares: { households: 100 }, nextHarvest: firstDay, goods: [] as GoodsEntry[] } : undefined,
     holds: [] as Entry[],
     ledger: [] as Entry[],
     nordShares: { player: 100 },
@@ -42,6 +45,8 @@ export function newWorld(scenario: 'freight' | 'campaign' = 'freight') {
     trips: [] as Trip[],
     receipts: [] as Receipt[],
   }
+  validateShares(world)
+  return world
 }
 
 export type World = ReturnType<typeof newWorld>

@@ -1,10 +1,11 @@
+import { validateShares } from './ownership'
 import { purchase, sell } from './fleet'
 import { borrow, repayArrears } from './loan'
 import { firstDay, lastDay } from './calendar'
 import { advanceDay, book } from './freight'
 import { newWorld, type World } from './world'
 
-const version = 5
+const version = 6
 
 export function save(world: World) {
   return JSON.stringify({ version, world })
@@ -13,11 +14,15 @@ export function save(world: World) {
 export function restore(raw: string): World {
   const data = JSON.parse(raw)
   if ((data?.version === 1 || data?.version === 2) && data.world?.scenario === 'freight') data.version = version
-  if (data?.version === 3 || data?.version === 4) {
+  if ([3, 4, 5].includes(data?.version)) {
     if (data.world?.scenario === 'campaign') {
       if (data.version === 3) data.world.cash.bank = 1_000_000
-      data.world.cash.dealer = 500_000
-      data.world.trucks.push(newWorld('campaign').trucks[2])
+      const opening = newWorld('campaign')
+      if (data.version < 5) {
+        data.world.cash.dealer = 500_000
+        data.world.trucks.push(opening.trucks[2])
+      }
+      data.world.market = { books: opening.market!.books, ...data.world.market }
     }
     data.version = version
   }
@@ -29,6 +34,7 @@ export function restore(raw: string): World {
   // Rebuild independently from the player's dated orders. Only return the
   // trusted simulation if all balances, references and pending actions match.
   if (saved.scenario !== 'freight' && saved.scenario !== 'campaign') throw Error('Unknown scenario')
+  validateShares(saved)
   const w = newWorld(saved.scenario)
   const orders = [...saved.receipts, ...saved.trips].filter(t => t.company === 'nord')
   const actions = saved.ledger.filter(e => (e.to === 'nord' && e.type === 'reserve') ||
