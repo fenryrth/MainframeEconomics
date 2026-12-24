@@ -1,4 +1,4 @@
-import { borrow } from './loan'
+import { borrow, repayArrears } from './loan'
 import { firstDay, lastDay } from './calendar'
 import { advanceDay, book } from './freight'
 import { newWorld, type World } from './world'
@@ -26,12 +26,13 @@ export function restore(raw: string): World {
   if (saved.scenario !== 'freight' && saved.scenario !== 'campaign') throw Error('Unknown scenario')
   const w = newWorld(saved.scenario)
   const orders = [...saved.receipts, ...saved.trips].filter(t => t.company === 'nord')
-  const actions = saved.ledger.filter(e => (e.to === 'nord' && e.type === 'reserve') || e.ref === 'truck-loan')
+  const actions = saved.ledger.filter(e => (e.to === 'nord' && e.type === 'reserve') || e.ref === 'truck-loan' || (e.ref.startsWith('arrears-') && e.ref.endsWith(':principal')))
   let index = 0
   while (true) {
     while (index < actions.length && actions[index].day === w.day) {
       const action = actions[index++]
       if (action.ref === 'truck-loan') borrow(w, 'player', 'nord')
+      else if (action.ref.startsWith('arrears-')) repayArrears(w, 'player', 'nord')
       else {
         const order = orders.find(t => t.offerId === action.ref)
         if (!order) throw Error('Missing order')

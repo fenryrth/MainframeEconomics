@@ -1,3 +1,4 @@
+import { serviceDebt } from './loan'
 import { distributeWestSurplus, reorder } from './market'
 import { production } from './production'
 import { lastDay, nextDay } from './calendar'
@@ -91,6 +92,7 @@ export function advanceDay(world: World) {
   if (!world.trips.some(t => t.arrival === day)) {
     world.day = day
     finishDay(world)
+    serviceDebt(world)
     return
   }
   const w = structuredClone(world)
@@ -112,5 +114,6 @@ export function advanceDay(world: World) {
   }
   w.trips = w.trips.filter(t => t.arrival !== day)
   finishDay(w)
+  serviceDebt(w)
   Object.assign(world, w)
 }
