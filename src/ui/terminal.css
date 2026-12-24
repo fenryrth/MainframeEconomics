@@ -139,7 +139,7 @@ dd { text-align: right }
 }
 #save-status:empty { display: none }
 #save-status { color: var(--amber) }
-.workspace footer { font-size: .88em }
+.workspace footer { font-size: .81em; gap: .6ch }
 
 .market {
   width: min(91vw, 75ch);

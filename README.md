@@ -37,6 +37,8 @@ Kør `npm run check` for typekontrol, test og produktionsbyg. Du kan også køre
 
 Tryk S for at gemme i denne browser. Escape går tilbage til menuen uden automatisk gemning. Vælg **[2] RESUME SESSION** for at fortsætte på pause. Et nyt spil overskriver først en eksisterende gemning, når du bekræfter det. F2 eller et klik på kommandoprompten i menuen slår CRT-striber til og fra.
 
+Tryk A for Nord Freights månedsoversigt. Brug venstre og højre pil til at bladre og åbn en postering for at se bilaget. Løn bogføres ved afgang og fragtbetaling ved ankomst.
+
 ### Marked og konkurrence
 
 Tryk M for at se møllernes lagre, de seneste betalinger og faktiske fragtbud i de sidste 30 dage. Åbn ALL BIDS for dato og beløb pr. bud. Vinduet viser et øjebliksbillede. Uret fortsætter, hvis du ikke har sat det på pause.
