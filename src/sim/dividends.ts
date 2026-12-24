@@ -33,7 +33,7 @@ export function declare(w: World, actor: Actor, issuer: Issuer, perShare: number
   if (!Number.isSafeInteger(perShare) || perShare <= 0 || perShare > distributable(w, issuer)) {
     throw Error('Insufficient profit or available cash')
   }
-  if (market.decisions.some(d => d.issuer === issuer && d.day === w.day)) throw Error('Already declared')
+  if (market.decisions.some(d => 'perShare' in d && d.issuer === issuer && d.day === w.day)) throw Error('Already declared')
   market.decisions.push({ day: w.day, position: w.ledger.length, issuer, perShare })
 }
 
@@ -53,7 +53,7 @@ function distribute(w: World, issuer: Issuer, perShare: number) {
 export function dividends(w: World) {
   if (!w.market) return
   for (const issuer of ['nord' as const, ...mills]) {
-    const decision = w.market.decisions.find(d => d.issuer === issuer && nextDay(d.day) === w.day)
+    const decision = w.market.decisions.find((d): d is Decision => 'perShare' in d && d.issuer === issuer && nextDay(d.day) === w.day)
     if (w.ledger.some(e => e.ref.startsWith(`div-${issuer}-${w.day}-`))) continue
     if (decision) distribute(w, issuer, decision.perShare)
     else if (issuer !== 'nord' && w.day.endsWith('-01') && !controls(register(w, issuer), 'player')) {

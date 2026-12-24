@@ -1,6 +1,7 @@
-import { declare, distributable, register, type Issuer } from '../sim/dividends'
+import { bids } from '../data/campaign'
+import { declare, distributable, register, type Decision, type Issuer } from '../sim/dividends'
 import { acceptListing } from '../sim/exchange'
-import { controls, millAccounts, mills, security } from '../sim/ownership'
+import { controls, maximum, setLimit, millAccounts, mills, security } from '../sim/ownership'
 import type { World } from '../sim/world'
 import { date, money } from './format'
 
@@ -61,17 +62,31 @@ export function portfolio(dialog: HTMLDialogElement, w: World, refresh: () => vo
       const issuer = company!.value as Issuer
       error.textContent = ''
       const cap = distributable(w, issuer)
-      const pending = market.decisions.find(d => d.issuer === issuer && d.day === w.day)
+      const pending = market.decisions.find((d): d is Decision => 'perShare' in d && d.issuer === issuer && d.day === w.day)
       actions.innerHTML = pending ? `DUE TOMORROW · ${money(pending.perShare)} PER SHARE` :
         cap > 0 ? `<label>DIVIDEND · ØRE PER SHARE (MAX ${cap})
         <input type="number" step="1" min="1" max="${cap}" value="${Math.min(cap,100)}"></label>
         <button id="declare">[DECLARE FOR TOMORROW]</button>` : 'NO DISTRIBUTABLE PROFIT'
+      if (issuer !== 'nord') {
+        actions.insertAdjacentHTML('beforeend', `<div><label>MAX FREIGHT · DKK
+          <input id="limit" type="number" min="${bids[issuer].min/100}" max="${bids[issuer].max/100}"
+            value="${maximum(w,issuer)/100}"></label>
+          <button id="apply">[APPLY TO NEW BIDS]</button></div>`)
+        actions.querySelector<HTMLButtonElement>('#apply')!.onclick = () => {
+          try {
+            setLimit(w, 'player', issuer, actions.querySelector<HTMLInputElement>('#limit')!.valueAsNumber * 100)
+            management()
+            error.setAttribute('role','status')
+            error.textContent = 'SAVED FOR NEW BIDS'
+          } catch (e) { error.setAttribute('role','alert'); error.textContent = 'ERROR · ' + (e as Error).message }
+        }
+      }
       const button = actions.querySelector<HTMLButtonElement>('#declare')
       if (button) button.onclick = () => {
         try {
           declare(w, 'player', issuer, actions.querySelector('input')!.valueAsNumber)
           management()
-        } catch (e) { error.textContent = 'ERROR · ' + (e as Error).message }
+        } catch (e) { error.setAttribute('role','alert'); error.textContent = 'ERROR · ' + (e as Error).message }
       }
     }
     company.onchange = management

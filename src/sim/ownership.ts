@@ -1,3 +1,4 @@
+import { bids } from '../data/campaign'
 import { available } from './ledger'
 import { firstDay } from './calendar'
 import type { Actor, Mill, World } from './world'
@@ -79,4 +80,22 @@ export function security(w: World, mill: Mill) {
   }
   const pe = last && annual > 0 ? last.price * w.market!.books[mill].issued / annual : undefined
   return { ...earnings, cash, debt, price, trades, last, pe }
+}
+
+export function setLimit(w: World, actor: Actor, mill: Mill, limit: number) {
+  if (!w.market || actor !== 'player' || !controls(w.market.books[mill], actor)) {
+    throw Error('Majority required')
+  }
+  if (!Number.isSafeInteger(limit) || limit < bids[mill].min || limit > bids[mill].max) {
+    throw Error('Outside permitted range')
+  }
+  w.market.decisions.push({ day: w.day, position: w.ledger.length, issuer: mill, limit })
+}
+
+export function maximum(w: World, mill: Mill) {
+  let cap = bids[mill].max
+  for (const d of w.market?.decisions ?? []) {
+    if (d.issuer === mill && 'limit' in d) cap = d.limit
+  }
+  return cap
 }

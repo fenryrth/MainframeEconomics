@@ -38,7 +38,7 @@ export function newWorld(scenario: 'freight' | 'campaign' = 'freight') {
       books: registers(),
       orders: [] as Listing[],
       trades: [] as Trade[],
-      decisions: [] as Decision[],
+      decisions: [] as (Decision | { day: string, position: number, issuer: Mill, limit: number })[],
       closure: undefined as Closure | undefined, loan: undefined as Loan | undefined, westShares: { households: 100 }, nextHarvest: firstDay, goods: [] as GoodsEntry[] } : undefined,
     holds: [] as Entry[],
     ledger: [] as Entry[],

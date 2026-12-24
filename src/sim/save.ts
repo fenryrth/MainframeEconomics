@@ -1,6 +1,6 @@
 import { declare } from './dividends'
 import { acceptListing } from './exchange'
-import { validateShares } from './ownership'
+import { setLimit, validateShares } from './ownership'
 import { purchase, sell } from './fleet'
 import { borrow, repayArrears } from './loan'
 import { firstDay, lastDay } from './calendar'
@@ -35,7 +35,8 @@ export function restore(raw: string): World {
     while (pending < decisions.length && decisions[pending].day === w.day &&
            decisions[pending].position === w.ledger.length) {
       const d = decisions[pending++]
-      declare(w, 'player', d.issuer, d.perShare)
+      if ('limit' in d) setLimit(w, 'player', d.issuer, d.limit)
+      else declare(w, 'player', d.issuer, d.perShare)
     }
   }
   let index = 0
