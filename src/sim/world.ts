@@ -1,3 +1,4 @@
+import type { Rule } from './dispatch'
 import type { Decision } from './dividends'
 import { updateExchange, type Listing, type Trade } from './exchange'
 import { registers, validateShares } from './ownership'
@@ -33,6 +34,7 @@ export function newWorld(scenario: 'freight' | 'campaign' = 'freight') {
     seed: 1950,
     randomPosition: 0,
     nextId: 1,
+    rules: [] as Rule[],
     cash: { ...opening, ...(scenario === 'campaign' ? capital : {}) },
     market: scenario === 'campaign' ? {
       books: registers(),

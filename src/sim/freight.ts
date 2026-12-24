@@ -1,3 +1,4 @@
+import { dispatch } from './dispatch'
 import { dividends } from './dividends'
 import { updateExchange } from './exchange'
 import { windUp } from './insolvency'
@@ -17,13 +18,14 @@ export interface Order {
 }
 
 export interface Trip extends Order {
+  automatic?: true
   departure: string
   arrival: string
   lotId: string
   kg: number
 }
 
-export function book(world: World, order: Order) {
+export function book(world: World, order: Order, automatic = false) {
   // Stage all changes, including both journal entries, before publishing them.
   const w = structuredClone(world)
   const { actor, company, truckId, offerId } = order
@@ -58,7 +60,7 @@ export function book(world: World, order: Order) {
   truck.location = 'in transit'
   lot.location = truck.id
   offer.status = 'booked'
-  w.trips.push({ actor, company, truckId, offerId, arrival, departure: w.day, lotId: lot.id, kg: lot.kg })
+  w.trips.push({ ...(automatic ? { automatic: true as const } : {}), actor, company, truckId, offerId, arrival, departure: w.day, lotId: lot.id, kg: lot.kg })
   Object.assign(world, w)
 }
 
@@ -70,9 +72,15 @@ export interface Receipt extends Trip {
 }
 
 function finishDay(w: World) {
-  if (!w.market) return
   production(w)
   reorder(w)
+  if (w.rules.length) {
+    for (const truck of w.trucks.filter(t => t.owner === 'nord')) {
+      const { offerId } = dispatch(w, truck.id)
+      if (offerId) book(w, { actor: 'player', company: 'nord', truckId: truck.id, offerId }, true)
+    }
+  }
+  if (!w.market) return
   const truck = w.trucks.find(t => t.owner === 'west')
   if (!truck || truck.busy) return
   // Highest net per day first. Stable ordering breaks ties by publication order.

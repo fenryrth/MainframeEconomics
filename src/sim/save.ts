@@ -1,3 +1,4 @@
+import { configure } from './dispatch'
 import { declare } from './dividends'
 import { acceptListing } from './exchange'
 import { setLimit, validateShares } from './ownership'
@@ -26,16 +27,20 @@ export function restore(raw: string): World {
   if (saved.scenario !== 'freight' && saved.scenario !== 'campaign') throw Error('Unknown scenario')
   validateShares(saved)
   const w = newWorld(saved.scenario)
+  if (saved.scenario === 'freight' && !saved.rules) saved.rules = []
   const orders = [...saved.receipts, ...saved.trips].filter(t => t.company === 'nord')
-  const actions = saved.ledger.filter(e => (e.to === 'nord' && e.type === 'reserve') ||
+  const automated = new Set(orders.filter(t => t.automatic).map(t => t.offerId))
+  const actions = saved.ledger.filter(e => (e.to === 'nord' && e.type === 'reserve' && !automated.has(e.ref)) ||
     e.ref.startsWith('shares-') || e.ref === 'truck-loan' || e.ref === 'buy-truck-02' || e.ref.startsWith('resale-') || (e.ref.startsWith('arrears-') && e.ref.endsWith(':principal')))
-  const decisions = saved.market?.decisions ?? []
+  const decisions = [...(saved.market?.decisions ?? []), ...saved.rules]
+    .sort((a,b) => a.day.localeCompare(b.day) || a.position - b.position)
   let pending = 0
   function replayDecisions() {
     while (pending < decisions.length && decisions[pending].day === w.day &&
            decisions[pending].position === w.ledger.length) {
       const d = decisions[pending++]
-      if ('limit' in d) setLimit(w, 'player', d.issuer, d.limit)
+      if ('minimum' in d) configure(w, 'player', d.truckId, d.minimum)
+      else if ('limit' in d) setLimit(w, 'player', d.issuer, d.limit)
       else declare(w, 'player', d.issuer, d.perShare)
     }
   }
