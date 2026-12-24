@@ -1,5 +1,5 @@
 import { truckLoan } from '../data/campaign'
-import { borrow, schedule } from '../sim/loan'
+import { borrow, schedule, repayArrears } from '../sim/loan'
 import { firstDay } from '../sim/calendar'
 import { statement } from '../sim/statement'
 import type { World } from '../sim/world'
@@ -37,14 +37,15 @@ export function showAccounts(dialog: HTMLDialogElement, w: World, refresh: () =>
     const next = dialog.querySelector<HTMLButtonElement>('#next')!
     const close = dialog.querySelector<HTMLButtonElement>('#close')!
     close.onclick = () => dialog.close()
-    const accept = dialog.querySelector<HTMLButtonElement>('#borrow')
+    const accept = dialog.querySelector<HTMLButtonElement>('#borrow, #repay')
     if (accept) accept.onclick = () => {
       try {
-        borrow(w, 'player', 'nord')
+        if (accept.id === 'borrow') borrow(w, 'player', 'nord')
+        else repayArrears(w, 'player', 'nord')
         refresh()
         render()
       } catch (error) {
-        dialog.querySelector('[role=alert]')!.textContent = 'ERROR · ' + (error as Error).message
+        dialog.querySelector('#loan [role=alert]')!.textContent = 'ERROR · ' + (error as Error).message
       }
     }
     function step(by: number) {
@@ -69,13 +70,18 @@ export function showAccounts(dialog: HTMLDialogElement, w: World, refresh: () =>
 function loanPanel(w: World) {
   const loan = w.market?.loan
   const plan = loan?.plan ?? schedule(w.day)
-  return `<details id="loan">
+  const late = plan.find(i => i.status === 'overdue')
+  const next = plan.find(i => i.status === 'scheduled')
+  return `${loan && next ? `<div>NEXT · ${date(next.day)} · ${money(next.payment + next.interest)}</div>` : ''}
+    ${late ? `<div role="alert">OVERDUE · ${date(late.day)} · ${money(late.payment + late.interest)}</div>
+      <button id="repay">[PAY OLDEST ARREARS]</button>` : ''}
+    <details id="loan">
     <summary>TRUCK LOAN · ${loan ? 'OWED ' + money(loan.outstanding) : 'OFFER ' + money(truckLoan.principal)}</summary>
     <p>BANK → NORD FREIGHT · ${truckLoan.monthlyBps/100}% MONTHLY · ${plan.length} MONTHS</p>
     <table>
-      <thead><tr><th>DUE</th><th>PRINCIPAL</th><th>INTEREST</th><th>TOTAL DKK</th></tr></thead>
+      <thead><tr><th>DUE</th><th>PRINCIPAL</th><th>INTEREST</th><th>TOTAL DKK</th><th>STATE</th></tr></thead>
       <tbody>${plan.map(i => `<tr><td>${date(i.day)}</td><td>${money(i.payment)}</td>
-        <td>${money(i.interest)}</td><td>${money(i.payment + i.interest)}</td></tr>`).join('')}</tbody>
+        <td>${money(i.interest)}</td><td>${money(i.payment + i.interest)}</td><td>${i.status.toUpperCase()}</td></tr>`).join('')}</tbody>
     </table>
     ${loan ? '' : '<button id="borrow">[ACCEPT LOAN FOR NORD FREIGHT]</button>'}
     <div role="alert"></div>

@@ -1,8 +1,8 @@
 # Næste arbejdspunkt
 
-- **Næste** · [D03](docs/tasks/D.md#d03)
-- **Færdigt** · D03a – Automatisk lånebetaling og særskilt restance.
-- **Første handling** · Vis næste betaling og mulighed for at indfri restance i regnskabet.
-- **Seneste test** · Typecheck og 8 låne- og markedstest. Første ydelse 110 DKK, rest 900, sidste rest 0. Afvist dobbelt efterbetaling. Genoptagelse efter forfald.
-- **Åbne deltrin eller blokeringer** · D03b – vis ydelse og efterbetaling, kontrollér i browser.
-- **Næste spilbare mål** · D03 viser lånets udvikling.
+- **Næste** · [D04](docs/tasks/D.md#d04)
+- **Færdigt** · D03b – Synlig lånestatus, næste ydelse og efterbetaling.
+- **Første handling** · Tilføj en forhandlers konkrete bil og køb til Nord Freight.
+- **Seneste test** · Typecheck og Chromium ved 1280 × 720 og 1600 × 1360 mod 09. Første forfald, plan, næste ydelse 109 DKK, restgæld 900 og bilag. Efterbetaling dækket i simulationstest.
+- **Åbne deltrin eller blokeringer** · D04a – køb, ejerskab og genoptagelse. D04b – vis køb og parallelle ture i browser.
+- **Næste spilbare mål** · D04 giver to samtidige fragter.

@@ -39,6 +39,8 @@ Tryk S for at gemme i denne browser. Escape går tilbage til menuen uden automat
 
 Tryk A for Nord Freights månedsoversigt. Brug venstre og højre pil til at bladre og åbn en postering for at se bilaget. Løn bogføres ved afgang og fragtbetaling ved ankomst.
 
+Regnskabsvinduet sætter spillet på pause. I indeværende måned kan Nord Freight optage ét lån på 1.000 DKK hos banken, der starter med 10.000 DKK. Der betales ti månedlige afdrag på 100 DKK plus 1 % af planlagt restgæld, afrundet til nærmeste øre. Forfald falder på lånedagen i måneden eller sidste dag i korte måneder. Ubetalte ydelser vises som restancer og kan betales ældst først uden ekstra gebyr.
+
 ### Marked og konkurrence
 
 Tryk M for at se møllernes lagre, de seneste betalinger og faktiske fragtbud i de sidste 30 dage. Åbn ALL BIDS for dato og beløb pr. bud. Vinduet viser et øjebliksbillede. Uret fortsætter, hvis du ikke har sat det på pause.
