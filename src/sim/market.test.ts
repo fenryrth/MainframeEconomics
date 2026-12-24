@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { advanceDay, book } from './freight'
-import { bid } from './market'
+import { bid, recentBids, recentPayments } from './market'
 import { restore, save } from './save'
 import { newWorld } from './world'
 
@@ -25,4 +25,36 @@ test('deliver two successive loads, never order a second in transit', () => {
   }
   expect(w.cash.nord).toBe(246000)
   expect(w.receipts).toHaveLength(2)
+})
+
+import { available } from './ledger'
+
+test('90 days of competition conserve money and reconcile each product daily', () => {
+  const w = newWorld('campaign')
+  expect(recentPayments(w)).toEqual([])
+  for (let i = 0; i < 90; i++) {
+    advanceDay(w)
+    const goods = w.market!.goods
+    const kg = (type: string) => goods.filter(g => g.type === type).reduce((s,g) => s + g.kg, 0)
+    const stock = (product: string) => w.lots.filter(l => l.product === product).reduce((s,l) => s + l.kg, 0)
+    expect(stock('grain')).toBe(20000 + kg('harvest') - kg('mill'))
+    expect(stock('flour')).toBe(kg('mill') - kg('consume'))
+    expect(Object.values(w.cash).reduce((s,n) => s+n, 0)).toBe(2300000)
+    for (const actor of Object.keys(w.cash) as (keyof typeof w.cash)[]) {
+      expect(available(w, actor)).toBeGreaterThanOrEqual(0)
+    }
+    expect(new Set(w.receipts.map(r => r.offerId)).size).toBe(w.receipts.length)
+    expect(recentBids(w).every(b => Date.parse(w.day) - Date.parse(b.day) < 30 * 86400000)).toBe(true)
+    if (i === 29 || i === 89) {
+      const loaded = restore(save(w))
+      expect(recentBids(loaded)).toEqual(recentBids(w))
+      expect(recentPayments(loaded)).toEqual(recentPayments(w))
+      expect(loaded).toEqual(w)
+    }
+  }
+  expect(w.receipts).toHaveLength(29)
+  expect(w.ledger.filter(e => e.ref.startsWith('west-dividend-'))).toHaveLength(3)
+  expect(w.trips).toHaveLength(1)
+  expect(w.cash.households).toBe(525000)
+  expect(w.cash.west).toBe(200000)
 })

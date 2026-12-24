@@ -1,4 +1,4 @@
-import { reorder } from './market'
+import { distributeWestSurplus, reorder } from './market'
 import { production } from './production'
 import { lastDay, nextDay } from './calendar'
 import { available, pay, reserve, settle } from './ledger'
@@ -87,6 +87,7 @@ function finishDay(w: World) {
 export function advanceDay(world: World) {
   if (world.day === lastDay) return
   const day = nextDay(world.day)
+  if (day.slice(0, 7) !== world.day.slice(0, 7)) distributeWestSurplus(world)
   if (!world.trips.some(t => t.arrival === day)) {
     world.day = day
     finishDay(world)

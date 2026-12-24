@@ -12,6 +12,7 @@ export interface Offer {
   days: number
   fee: number
   wage: number
+  posted?: string
   deadline?: string
   stockAtBid?: number
   status: 'open' | 'booked' | 'delivered'
@@ -24,7 +25,7 @@ export function deadline(day: string) {
 
 export function initialOffers(campaign = false): Offer[] {
   return routes.map(route => ({
-    ...route, deadline: campaign ? deadline(firstDay) : undefined, id: 'offer-' + route.mill, lotId: 'grain-' + route.mill,
+    ...route, posted: campaign ? firstDay : undefined, deadline: campaign ? deadline(firstDay) : undefined, id: 'offer-' + route.mill, lotId: 'grain-' + route.mill,
     origin: 'aarhus', kg: 10_000, status: 'open',
   }))
 }

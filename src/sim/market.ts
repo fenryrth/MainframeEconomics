@@ -1,7 +1,7 @@
 import { deadline } from './offers'
-import { bids, field, millWage, targetKg } from '../data/campaign'
+import { capital, bids, field, millWage, targetKg } from '../data/campaign'
 import { routes } from '../data/freight'
-import { available } from './ledger'
+import { available, pay } from './ledger'
 import { buyGrain } from './production'
 import type { Mill, World } from './world'
 
@@ -29,9 +29,31 @@ export function reorder(w: World) {
     const lot = buyGrain(w, mill)
     if (!lot) return
     w.offers = [...w.offers, {
-      ...route, fee, deadline: deadline(w.day), id: 'offer-' + w.nextId++, lotId: lot.id, origin: lot.location,
+      ...route, fee, posted: w.day, deadline: deadline(w.day), id: 'offer-' + w.nextId++, lotId: lot.id, origin: lot.location,
       kg: lot.kg, status: 'open', stockAtBid: kg,
     }]
     return
   }
+}
+
+// Derive the chart from actual postings. No daily values are interpolated.
+export function recentBids(w: World) {
+  const cutoff = Date.parse(w.day) - 29 * 86_400_000
+  return w.offers.flatMap(o => o.posted && Date.parse(o.posted) >= cutoff
+    ? [{ day: o.posted, mill: o.mill, fee: o.fee }] : [])
+}
+
+export function recentPayments(w: World) {
+  return w.ledger.filter(e => e.type !== 'reserve').slice(-4).reverse()
+}
+
+// West is wholly owned by households. Retain opening working capital,
+// then distribute whole øre per share, leaving the remainder in West.
+export function distributeWestSurplus(w: World) {
+  if (w.market?.westShares.households !== 100) return
+  const shares = w.market.westShares.households
+  const surplus = available(w, 'west') - capital.west
+  const perShare = Math.floor(surplus / shares)
+  if (perShare > 0) pay(w, { from: 'west', to: 'households', ore: shares * perShare,
+    ref: 'west-dividend-' + w.day.slice(0, 7) })
 }
