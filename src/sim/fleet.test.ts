@@ -1,5 +1,6 @@
+import { accounts } from './statement'
 import { expect, test } from 'vitest'
-import { purchase } from './fleet'
+import { purchase, sell } from './fleet'
 import { advanceDay, book } from './freight'
 import { borrow } from './loan'
 import { restore, save } from './save'
@@ -25,5 +26,24 @@ test('buy an existing truck and deliver both routes in parallel', () => {
   expect(w.trucks.map(t => t.id)).toEqual(ids)
   expect(w.trucks.filter(t => t.owner === 'nord' && !t.busy)).toHaveLength(2)
   expect(w.cash.nord).toBe(103000)
+  expect(restore(save(w))).toEqual(w)
+})
+
+test('resale transfers an idle truck to a solvent dealer at a recorded loss', () => {
+  const w = newWorld('campaign')
+  const offer = () => sell(w, 'player', 'nord', 'truck-01')
+  w.cash.dealer = 0
+  expect(offer).toThrow()
+  expect(w.trucks[0].owner).toBe('nord')
+  w.cash.dealer = 500000
+  book(w, { actor: 'player', company: 'nord', truckId: 'truck-01', offerId: 'offer-odense' })
+  expect(offer).toThrow()
+  advanceDay(w)
+  advanceDay(w)
+  offer()
+  expect(offer).toThrow()
+  expect(w.trucks[0].owner).toBe('dealer')
+  expect(w.cash.dealer).toBe(300000)
+  expect(accounts(w, '1950-01')).toMatchObject({ disposal: -50000, result: -27000, equity: 423000 })
   expect(restore(save(w))).toEqual(w)
 })

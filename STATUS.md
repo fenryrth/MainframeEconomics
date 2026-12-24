@@ -1,8 +1,8 @@
 # Næste arbejdspunkt
 
 - **Næste** · [D06](docs/tasks/D.md#d06)
-- **Færdigt** · D05b – Balance, resultat og pengestrømme side om side.
-- **Første handling** · Vis advarsel om restancer og salg af ledig bil efter D06.
-- **Seneste test** · Typecheck og Chromium ved 1280 × 720 og 1600 × 1360 mod 09. Gennemgået lånefinansieret køb, afsluttet januar, 75 DKK i afskrivning og 4.425 DKK i egenkapital.
-- **Åbne deltrin eller blokeringer** · D06a – salg, varsler og genoptagelse. D06b – afvikling, kreditorbetaling og tab.
+- **Færdigt** · D06a – Salg af ledig bil med kontrol af dækning og tab.
+- **Første handling** · Vis varsler og salg i brugerfladen. Test med en restance.
+- **Seneste test** · Typecheck og 5 målrettede test af aktiv tur, insolvent køber, ejerskifte, salgstab og genoptagelse.
+- **Åbne deltrin eller blokeringer** · D06a2 – varsler og salgsdialog. D06b – afvikling og kreditorer.
 - **Næste spilbare mål** · D06 giver handlemuligheder ved betalingskrise.

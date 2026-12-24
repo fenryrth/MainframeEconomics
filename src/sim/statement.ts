@@ -49,8 +49,14 @@ export function accounts(w: World, month: string) {
   }
   let depreciation = 0
   let trucks = 0
+  let disposal = 0
   for (const asset of vehicles) {
     const age = period(month) - period(asset.month)
+    const sale = w.ledger.find(e => e.ref === 'resale-' + asset.id)
+    if (sale && sale.day.slice(0,7) <= month) {
+      if (sale.day.startsWith(month)) disposal += sale.ore - bookValue(asset.cost, age)
+      continue
+    }
     const value = bookValue(asset.cost, age + Number(closed))
     trucks += value
     depreciation += bookValue(asset.cost, age) - value
@@ -67,6 +73,6 @@ export function accounts(w: World, month: string) {
   const liabilities = principal + unpaid
   const assets = report.closingCash + trucks
   return { ...report, closed, depreciation, trucks, interest, assets, liabilities,
-    equity: assets - liabilities, result: report.contribution - interest - depreciation,
+    equity: assets - liabilities, disposal, result: report.contribution + disposal - interest - depreciation,
     cashFlow: report.incoming - report.outgoing }
 }

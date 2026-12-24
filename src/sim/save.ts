@@ -1,4 +1,4 @@
-import { purchase } from './fleet'
+import { purchase, sell } from './fleet'
 import { borrow, repayArrears } from './loan'
 import { firstDay, lastDay } from './calendar'
 import { advanceDay, book } from './freight'
@@ -32,13 +32,14 @@ export function restore(raw: string): World {
   const w = newWorld(saved.scenario)
   const orders = [...saved.receipts, ...saved.trips].filter(t => t.company === 'nord')
   const actions = saved.ledger.filter(e => (e.to === 'nord' && e.type === 'reserve') ||
-    e.ref === 'truck-loan' || e.ref === 'buy-truck-02' || (e.ref.startsWith('arrears-') && e.ref.endsWith(':principal')))
+    e.ref === 'truck-loan' || e.ref === 'buy-truck-02' || e.ref.startsWith('resale-') || (e.ref.startsWith('arrears-') && e.ref.endsWith(':principal')))
   let index = 0
   while (true) {
     while (index < actions.length && actions[index].day === w.day) {
       const action = actions[index++]
       if (action.ref === 'truck-loan') borrow(w, 'player', 'nord')
       else if (action.ref === 'buy-truck-02') purchase(w, 'player', 'nord', 'truck-02')
+      else if (action.ref.startsWith('resale-')) sell(w, 'player', 'nord', action.ref.slice(7))
       else if (action.ref.startsWith('arrears-')) repayArrears(w, 'player', 'nord')
       else {
         const order = orders.find(t => t.offerId === action.ref)
