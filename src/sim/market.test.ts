@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { advanceDay, book } from './freight'
-import { bid, recentBids, recentPayments } from './market'
+import { bid, recentBids, recentPayments, farmBonus } from './market'
 import { restore, save } from './save'
 import { newWorld } from './world'
 
@@ -58,6 +58,20 @@ test('90 days of competition conserve money and reconcile each product daily', (
   const dividends = w.ledger.filter(e => e.to === 'households' && e.ref.startsWith('div-'))
     .reduce((n,e) => n + e.ore, 0)
   expect(dividends).toBe(25860)
-  expect(w.cash.households).toBe(525000 + dividends)
+  const bonuses = w.ledger.filter(e => e.ref.startsWith('farm-bonus-')).reduce((n,e) => n + e.ore, 0)
+  expect(bonuses).toBe(18360)
+  expect(w.cash.households).toBe(525000 + dividends + bonuses)
   expect(w.cash.west).toBe(200000)
+})
+
+test('farm workers receive only cash above the production reserve', () => {
+  const w = newWorld('campaign')
+  farmBonus(w)
+  expect(w.ledger).toHaveLength(0)
+  w.cash.farm = 155000
+  farmBonus(w)
+  farmBonus(w)
+  expect(w.cash.farm).toBe(150000)
+  expect(w.cash.households).toBe(505000)
+  expect(w.ledger).toHaveLength(1)
 })

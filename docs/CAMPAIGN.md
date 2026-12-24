@@ -12,3 +12,8 @@ Alle seks par gentog samme sluttilstand. Ingen afstemningsfejl. Der var ingen ak
 | Automatisk | 6. februar 1951 | 67 | 600 | 3.160 | 7.290 | 36.488 | 121.885 | 11,62–11,99 |
 
 Beløb i DKK. Slutresultaterne var ens for de tre seeds. Aalborg brugte 750 DKK på et parti til en salgspris på 650 ved maksimal fragt. Gårdens avance og Nord Freights bidrag blev i kasserne.
+
+## F04 · Trinvis afprøvning
+
+1. Den første optimering fjernede dybe kopier af hele journalen ved hver tur. Referencer indekseres, og bogførte kostpriser følger partierne. Gemningen medtager spillerens ordrer og tilstand, mens automatiske bilag genskabes ved indlæsning. Alle seks varianter gav samme resultater som i F03 og identiske genindlæste sluttilstande. Gemningerne fyldte 1.539 og 1.716 byte.
+2. Gården betaler en månedlig medarbejderbonus af kontanter over 1.500 DKK. Den isolerede prøve med seed 1950 gav 121 leverancer i 2050 uden spillerordrer og 36 med automatisk drift. Det gav handel, men husholdningerne havde i sidste tilfælde kun 370 DKK ved afslutning, og Nord Freight opsparede 8.210 DKK.

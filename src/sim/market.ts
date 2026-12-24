@@ -58,3 +58,12 @@ export function distributeWestSurplus(w: World) {
   if (perShare > 0) pay(w, { from: 'west', to: 'households', ore: shares * perShare,
     ref: 'west-dividend-' + w.day.slice(0, 7) })
 }
+
+// The farm retains 1,500 DKK for production. A documented profit-sharing
+// payment returns any excess working cash to farm workers each month.
+export function farmBonus(w: World) {
+  if (!w.market) return
+  const excess = available(w, 'farm') - 150_000
+  if (excess > 0) pay(w, { from: 'farm', to: 'households', ore: excess,
+    ref: 'farm-bonus-' + w.day.slice(0,7) })
+}
