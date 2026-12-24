@@ -1,3 +1,4 @@
+import type { Loan } from './loan'
 import { capital } from '../data/campaign'
 import type { GoodsEntry } from './production'
 import type { Receipt, Trip } from './freight'
@@ -29,7 +30,7 @@ export function newWorld(scenario: 'freight' | 'campaign' = 'freight') {
     randomPosition: 0,
     nextId: 1,
     cash: { ...opening, ...(scenario === 'campaign' ? capital : {}) },
-    market: scenario === 'campaign' ? { westShares: { households: 100 }, nextHarvest: firstDay, goods: [] as GoodsEntry[] } : undefined,
+    market: scenario === 'campaign' ? { loan: undefined as Loan | undefined, westShares: { households: 100 }, nextHarvest: firstDay, goods: [] as GoodsEntry[] } : undefined,
     holds: [] as Entry[],
     ledger: [] as Entry[],
     nordShares: { player: 100 },

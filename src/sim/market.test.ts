@@ -39,7 +39,7 @@ test('90 days of competition conserve money and reconcile each product daily', (
     const stock = (product: string) => w.lots.filter(l => l.product === product).reduce((s,l) => s + l.kg, 0)
     expect(stock('grain')).toBe(20000 + kg('harvest') - kg('mill'))
     expect(stock('flour')).toBe(kg('mill') - kg('consume'))
-    expect(Object.values(w.cash).reduce((s,n) => s+n, 0)).toBe(2300000)
+    expect(Object.values(w.cash).reduce((s,n) => s+n, 0)).toBe(3300000)
     for (const actor of Object.keys(w.cash) as (keyof typeof w.cash)[]) {
       expect(available(w, actor)).toBeGreaterThanOrEqual(0)
     }

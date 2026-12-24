@@ -1,8 +1,9 @@
+import { borrow } from './loan'
 import { firstDay, lastDay } from './calendar'
 import { advanceDay, book } from './freight'
 import { newWorld, type World } from './world'
 
-const version = 3
+const version = 4
 
 export function save(world: World) {
   return JSON.stringify({ version, world })
@@ -11,6 +12,10 @@ export function save(world: World) {
 export function restore(raw: string): World {
   const data = JSON.parse(raw)
   if ((data?.version === 1 || data?.version === 2) && data.world?.scenario === 'freight') data.version = version
+  if (data?.version === 3) {
+    data.version = version
+    if (data.world?.scenario === 'campaign') data.world.cash.bank = 1_000_000
+  }
   if (data?.version !== version) throw Error('Unsupported save version. Use the original game version.')
   const saved: World = data.world
   if (!saved || typeof saved.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(saved.day) ||
@@ -21,11 +26,17 @@ export function restore(raw: string): World {
   if (saved.scenario !== 'freight' && saved.scenario !== 'campaign') throw Error('Unknown scenario')
   const w = newWorld(saved.scenario)
   const orders = [...saved.receipts, ...saved.trips].filter(t => t.company === 'nord')
+  const actions = saved.ledger.filter(e => (e.to === 'nord' && e.type === 'reserve') || e.ref === 'truck-loan')
   let index = 0
   while (true) {
-    while (index < orders.length && orders[index].departure === w.day) {
-      const { actor, company, truckId, offerId } = orders[index++]
-      book(w, { actor, company, truckId, offerId })
+    while (index < actions.length && actions[index].day === w.day) {
+      const action = actions[index++]
+      if (action.ref === 'truck-loan') borrow(w, 'player', 'nord')
+      else {
+        const order = orders.find(t => t.offerId === action.ref)
+        if (!order) throw Error('Missing order')
+        book(w, order)
+      }
     }
     if (w.day >= saved.day) break
     advanceDay(w)

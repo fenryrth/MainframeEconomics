@@ -25,7 +25,7 @@ test('saving in transit preserves all results through day four', () => {
 test('incompatible and inconsistent saves never replace the active game', () => {
   let world = dayTwo()
   const before = save(world)
-  for (const raw of ['{', before.replace('"version":3', '"version":42'),
+  for (const raw of ['{', before.replace('"version":4', '"version":42'),
     save({ ...world, trucks: [] }), save({ ...world, holds: [] }),
     save({ ...world, cash: { ...world.cash, player: 999 } })]) {
     expect(() => { world = restore(raw) }).toThrow()
