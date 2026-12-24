@@ -1,0 +1,232 @@
+:root {
+  --black: #040C08;
+  --green: #64EE9A;
+  --rule: #205C39;
+  --amber: #D5CD8E;
+  --alert: #F15B50;
+  --unit: min(1vw, 1.17647dvh);
+  color: var(--green);
+  background: var(--black);
+  font-family: "DejaVu Sans Mono", monospace;
+}
+* { box-sizing: border-box }
+body { margin: 0 }
+body:not(.plain) {
+  background: repeating-linear-gradient(#205C3926 0 2px, transparent 3px 1vw);
+}
+button {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+}
+button:hover { text-decoration: underline }
+button:focus { background: var(--green); color: var(--black); outline: none }
+button[aria-disabled=true] { cursor: help }
+.menu, .title {
+  display: grid;
+  min-height: 100dvh;
+  padding-inline: 2.5vw;
+  font-size: max(15px, 2.25 * var(--unit));
+}
+.menu { grid-template-rows: 7.8dvh 22.8dvh 29.4dvh auto 10.7dvh }
+.menu header, .menu footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1ch;
+}
+.menu header { border-bottom: max(2px, .25vw) solid var(--rule) }
+.menu small { font-size: max(14px, 2 * var(--unit)); text-align: right }
+.menu footer {
+  border-top: max(2px, .25vw) solid var(--rule);
+  padding: 0 .5vw 1.5dvh 1.25vw;
+}
+.menu footer button { white-space: pre; font-size: 1.111em; padding: 0 }
+.boot { line-height: 1.445; padding: 2.35dvh 1.25vw }
+h1 {
+  margin: 0;
+  text-align: center;
+  font-size: calc(10.25 * var(--unit));
+  line-height: .96;
+}
+h1 span {
+  display: block;
+  font-size: .537em;
+  font-weight: normal;
+  letter-spacing: .27em;
+  text-indent: .27em;
+  margin-top: .24em;
+}
+.tagline {
+  color: var(--amber);
+  font-size: max(14px, 2 * var(--unit));
+  letter-spacing: .16em;
+  text-align: center;
+  margin: 1em 0;
+}
+.title { align-content: center; justify-items: center; gap: 2vh }
+.menu nav { width: min(100%, max(32ch, 51.5 * var(--unit))); margin: 0 auto }
+.menu nav button {
+  display: block;
+  width: 100%;
+  height: max(42px, 4.5 * var(--unit));
+  font-size: 1.111em;
+  text-align: left;
+  padding-left: 6%;
+}
+@media (max-height: 850px), (max-aspect-ratio: 1/1) {
+  .boot div:nth-child(n+3) { display: none }
+  .menu { grid-template-rows: minmax(48px, 9dvh) auto auto auto minmax(58px, 11dvh) }
+  .menu > div, nav { align-self: center }
+  .menu nav button { font-size: max(18px, 2.5 * var(--unit)); height: max(42px, 6.6dvh) }
+}
+@media (max-width: 580px), (max-height: 550px) {
+  .boot, .menu header small { display: none }
+  .menu { grid-template-rows: auto auto auto auto }
+  .menu nav button { font-size: 16px }
+  .menu footer { flex-wrap: wrap; padding: 10px 0 }
+}
+
+.workspace {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  padding: 0 2.5vw;
+  font-size: clamp(16px, 1.65vw, 30px);
+}
+.workspace header, .workspace footer {
+  display: flex;
+  gap: 1.3ch;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 1em 0;
+}
+.workspace header { border-bottom: 2px solid var(--rule) }
+.workspace footer { border-top: 2px solid var(--rule); justify-content: space-between }
+.workspace button { padding: .3em .6ch }
+.workspace button[aria-pressed=true], #pause:not(:focus) { color: var(--amber) }
+.workspace button:focus { color: var(--black); background: var(--green) }
+
+.workspace section { min-width: 0 }
+.fleet { display: flex; gap: 3ch; margin-bottom: 1.4em }
+.fleet strong, .hint, th, dt { color: var(--amber); font-weight: normal }
+.hint { white-space: pre-wrap; font-size: .85em }
+fieldset { border: 2px solid var(--green); margin: 0; min-width: 0; overflow-x: auto }
+legend { padding: 0 1ch }
+table { width: 100%; text-align: right; border-collapse: collapse; white-space: nowrap }
+th, td { padding: .5em .8ch }
+th:first-child, td:first-child { text-align: left }
+th { border-bottom: 2px solid var(--rule) }
+tr:focus-within, tr:focus-within button { background: var(--green); color: var(--black) }
+button:disabled { color: var(--amber); cursor: default }
+dialog {
+  background: var(--black);
+  color: var(--green);
+  border: 2px solid;
+  padding: 1em 2em;
+  font: inherit;
+}
+dialog::backdrop { background: #040C08C9 }
+dialog h2 { font-size: 1em; margin: 0 }
+dl { display: grid; grid-template-columns: auto auto; border-top: 2px solid var(--rule); padding-top: .6em }
+dd { text-align: right }
+[role=alert] { color: var(--alert) }
+@media (max-height: 800px) {
+  .workspace { font-size: clamp(16px, 1.5vw, 21px) }
+}
+#save-status:empty { display: none }
+#save-status { color: var(--amber) }
+.workspace footer { font-size: .81em; gap: .6ch }
+
+.market {
+  width: min(91vw, 75ch);
+  font-size: min(1.48vw, 2.45dvh);
+  line-height: 1.4;
+}
+.market h3 { font-size: 1em; margin: .8em 0 .4em; border-bottom: 2px solid var(--rule) }
+.market p { margin: .6em 0 .1em }
+.market summary { cursor: pointer; color: var(--amber) }
+.market button { margin-top: .7em }
+.odense { color: var(--green); stroke: currentColor; fill: currentColor }
+.aalborg { color: var(--amber); stroke: currentColor; fill: currentColor }
+.plot svg { display: block; width: 100%; max-height: 18dvh; border-bottom: 1px solid var(--rule) }
+.plot div, .payment { display: flex; justify-content: space-between }
+.plot div { font-size: .85em }
+@media (max-width: 980px) { .market { font-size: 15px; padding: 1em } }
+.market table { font-size: .92em }
+.market td, .market th { padding: .2em .5ch }
+.workspace select { font: inherit; background: var(--black); color: var(--green); border: 1px solid }
+.workspace select:focus { outline: 2px solid var(--amber) }
+.fleet { margin-bottom: .6em }
+@media (max-height: 800px) {
+  .workspace header, .workspace footer { padding: .5em 0 }
+  .workspace p { margin: .55em 0 }
+  .workspace dl { margin: .45em 0 }
+  .workspace dialog:not(.market) { font-size: min(1.5vw, 2.55dvh) }
+}
+.books { width: min(94vw, 88ch) }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 4ch }
+.columns dl { margin: 0; padding: 0; border: 0 }
+.columns dd { margin: 0 }
+.columns dt:last-of-type, .columns dd:last-of-type { font-weight: bold; color: var(--green) }
+@media (max-width: 880px) { .columns { grid-template-columns: 1fr; gap: 0 } }
+.workspace input { width: 9ch; font: inherit; background: var(--black); color: var(--green); border: 1px solid }
+#management { margin: .6em 0 }
+#management select { margin: .4em 0 }
+.spend { display: block; color: var(--amber); padding: .5em 0; font-size: .92em }
+.workspace input[type=checkbox] { width: 1em; height: 1em; accent-color: var(--green) }
+.report header { justify-content: space-between }
+.report section { font-size: .9em; line-height: 1.5 }
+.report h3 { font-size: 1em; margin: .5em 0; border-bottom: 2px solid var(--rule) }
+.report strong, .report [role=status] { color: var(--amber) }
+
+.splash {
+  --u: min(1vw, 1.37931dvh);
+  position: relative;
+  height: 100dvh;
+  text-align: center;
+  font-size: calc(2.25 * var(--u));
+  letter-spacing: .16em;
+}
+.splash > * { position: absolute; left: 50%; transform: translateX(-50%); margin: 0 }
+.splash .corners { inset: 3.88% 2.8125%; transform: none }
+.corners i {
+  position: absolute;
+  width: calc(8 * var(--u));
+  height: calc(8 * var(--u));
+  border: max(2px, .375 * var(--u)) solid;
+}
+.corners i:nth-child(1) { inset: 0 auto auto 0; border-width: .375vw 0 0 .375vw }
+.corners i:nth-child(2) { inset: 0 0 auto auto; border-width: .375vw .375vw 0 0 }
+.corners i:nth-child(3) { inset: auto auto 0 0; border-width: 0 0 .375vw .375vw }
+.corners i:nth-child(4) { inset: auto 0 0 auto; border-width: 0 .375vw .375vw 0 }
+.splash .online { top: 7.6%; opacity: .63; font-size: .83em; letter-spacing: .26em }
+.splash svg { top: 15.69%; width: calc(19.75 * var(--u)) }
+.splash h1 { top: 40%; font-size: calc(10.75 * var(--u)); letter-spacing: .033em }
+.splash h1 span { font-size: .56em; font-weight: bold; letter-spacing: .204em; margin-top: .31em }
+.splash h1::after {
+  content: ""; position: absolute; width: .3em; height: .07em;
+  right: .34em; bottom: -.14em; background: currentColor;
+}
+.splash .tagline {
+  top: 71.55%; font-size: 1em; width: 82.5%;
+  border-top: max(2px, .25vw) solid var(--rule);
+  padding-top: 3.9dvh;
+}
+.splash .command { top: 85%; white-space: nowrap; letter-spacing: .08em }
+.splash button, .splash button:focus {
+  inset: 0; background: transparent; transform: none; width: 100%; height: 100%;
+}
+.splash button:focus-visible { outline: 1px solid var(--rule); outline-offset: -1px }
+@media (prefers-reduced-motion: no-preference) {
+  .splash h1::after { animation: cursor 1.4s steps(2) infinite }
+  @keyframes cursor { 60% { opacity: .35 } }
+}
+.steady .splash h1::after { animation: none }
+.menu dialog { font-size: clamp(16px, 1.8vw, 36px); max-width: 95vw }
+.menu dialog button { display: block; padding: .5em; text-align: left; width: 100% }
+.menu dialog small { display: block; color: var(--amber); text-align: left; font-size: .86em }
+.menu dialog small:not(:empty) { padding: .5em }

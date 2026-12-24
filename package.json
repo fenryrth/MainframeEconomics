@@ -1,0 +1,23 @@
+{
+  "name": "mainframe-economics",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "vite build",
+    "check": "npm run typecheck && npm test && npm run build",
+    "browser": "npm run offline && node tests/browser.mjs",
+    "campaign": "node tests/campaign.mjs",
+    "offline": "npm run build && node scripts/offline.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
