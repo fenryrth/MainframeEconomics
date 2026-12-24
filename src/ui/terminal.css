@@ -89,3 +89,23 @@ h1 span {
   .menu nav button { font-size: 16px }
   .menu footer { flex-wrap: wrap; padding: 10px 0 }
 }
+
+.workspace {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 0 2.5vw;
+  font-size: clamp(16px, 1.65vw, 30px);
+}
+.workspace header, .workspace footer {
+  display: flex;
+  gap: 1.3ch;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 1em 0;
+}
+.workspace header { border-bottom: 2px solid var(--rule) }
+.workspace footer { border-top: 2px solid var(--rule); justify-content: space-between }
+.workspace button { padding: .3em .6ch }
+.workspace button[aria-pressed=true], #pause:not(:focus) { color: var(--amber) }
+.workspace button:focus { color: var(--black); background: var(--green) }

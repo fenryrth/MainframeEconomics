@@ -1,8 +1,8 @@
 # Næste arbejdspunkt
 
-- **Næste** · [A04](docs/tasks/A.md#a04)
-- **Færdigt** · A03 – Deterministisk kalender 1950–2050.
-- **Første handling** · Kobl browseruret til kalenderen efter docs/TECH.md.
-- **Seneste test** · npm test -- calendar (7 bestået) og npm run typecheck. To identiske gennemløb med 36.890 datoer, årsskifte, skuddag og stop i 2050.
+- **Næste** · [B01](docs/tasks/B.md#b01)
+- **Færdigt** · A04 – Styrbart ur med pause og tre hastigheder.
+- **Første handling** · Opret startverdenen fra Første fragt i docs/ECONOMY.md.
+- **Seneste test** · npm run check (12 test). Styret tid, skjult fane, pause, samme dato ved tre hastigheder. Chromium 1600 × 1360 og 1280 × 720, reference 09 og arbejdsskærm, dato, taster, klik og ny start.
 - **Åbne deltrin eller blokeringer** · Ingen.
 - **Næste spilbare mål** · B07 giver den første gennemførte fragt.
