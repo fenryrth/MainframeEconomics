@@ -1,3 +1,4 @@
+import type { Trip } from './freight'
 import { initialOffers } from './offers'
 import type { Entry } from './ledger'
 import { opening } from '../data/freight'
@@ -27,6 +28,7 @@ export function newWorld() {
     trucks: [{ id: 'truck-01', owner: 'nord', location: 'aarhus', capacityKg: 10_000, busy: false }],
     lots,
     offers: initialOffers(),
+    trips: [] as Trip[],
   }
 }
 
