@@ -1,3 +1,4 @@
+import { restoreDisplay } from './preferences'
 import { showTitle } from '../ui/title'
 import { report } from '../ui/report'
 import { upgrade } from '../data/campaign'
@@ -19,7 +20,7 @@ const root = document.querySelector('main')!
 
 function menu() {
   const { world, raw, reason } = loadLocal()
-  showMenu(root, () => start(newWorld('campaign')), world
+  showMenu(root, scenario => start(newWorld(scenario)), world
     ? { savedDate: date(world.day), run: () => start(world, raw) }
     : { reason })
 }
@@ -156,6 +157,7 @@ function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
   else pause.focus()
 }
 
+restoreDisplay()
 showTitle(root, menu)
 
 // A click on empty space (including the second half of a double click after

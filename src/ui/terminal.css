@@ -225,3 +225,8 @@ dd { text-align: right }
   .splash h1::after { animation: cursor 1.4s steps(2) infinite }
   @keyframes cursor { 60% { opacity: .35 } }
 }
+.steady .splash h1::after { animation: none }
+.menu dialog { font-size: clamp(16px, 1.8vw, 36px); max-width: 95vw }
+.menu dialog button { display: block; padding: .5em; text-align: left; width: 100% }
+.menu dialog small { display: block; color: var(--amber); text-align: left; font-size: .86em }
+.menu dialog small:not(:empty) { padding: .5em }
