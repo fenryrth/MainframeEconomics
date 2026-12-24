@@ -37,6 +37,16 @@ Kør `npm run check` for typekontrol, test og produktionsbyg. Du kan også køre
 
 Tryk S for at gemme i denne browser. Escape går tilbage til menuen uden automatisk gemning. Vælg **[2] RESUME SESSION** for at fortsætte på pause. Et nyt spil overskriver først en eksisterende gemning, når du bekræfter det. F2 eller et klik på kommandoprompten i menuen slår CRT-striber til og fra.
 
+### Marked og konkurrence
+
+Tryk M for at se møllernes lagre, de seneste betalinger og faktiske fragtbud i de sidste 30 dage. Åbn ALL BIDS for dato og beløb pr. bud. Vinduet viser et øjebliksbillede. Uret fortsætter, hvis du ikke har sat det på pause.
+
+WEST FROM er første dato, hvor West Freight kan tage turen. Fristen er tre dage fra opslag. Ved lige bud vælger West det først offentliggjorte af de mest rentable pr. dag. Gården har 1.000 DKK og høster højst ét parti pr. tre dage. West har 2.000 DKK og én bil. Husholdningerne ejer alle 100 aktier i West.
+
+I en prøve uden spillerordrer gik handlen i stå efter 26 leverancer, da husholdningerne havde 580 DKK til et parti mel på 650 DKK. Ved månedsskiftet udbetaler West derfor kontanter over startkapitalen til ejerne i hele øre pr. aktie. Med denne regel gav prøven 29 leverancer og én aktiv tur efter 90 dage. Den afstemmer kontanter, korn og mel dagligt. Længere kampagner kan stadig ramme lav købekraft.
+
+Gemninger fra fragtprøven understøttes. Tidlige kampagneformater fra udviklingsgrenen kræver den tilsvarende spilversion. En ugyldig gemning overskrives kun ved bekræftelse.
+
 ### Browserprøve
 
 Efter `npm ci` kan du køre `npx playwright install chromium` og derefter `npm run browser`. Med en lokal Chromium kan du i stedet køre `CHROMIUM_PATH=/usr/bin/chromium npm run browser` på Linux. Prøven bygger appen, starter en midlertidig lokal server og tester Odense ved begge skærmstørrelser med styret tid.

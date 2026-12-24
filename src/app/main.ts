@@ -1,3 +1,4 @@
+import { showMarket } from '../ui/market'
 import { loadLocal, storeLocal } from './storage'
 import { contracts } from '../ui/contracts'
 import { advanceDay } from '../sim/freight'
@@ -30,6 +31,7 @@ function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
     <section></section>
     <dialog aria-labelledby="terms"></dialog>
     <footer><button id="back">[ESC] MAIN MENU</button>
+      <button id="market">[M] MARKET</button>
       <button id="save">[S] SAVE</button><small id="save-status" role="status"></small>
       <span>[SPACE] PAUSE/PLAY</span><span>[±] SPEED</span></footer>`
   const pause = root.querySelector<HTMLButtonElement>('#pause')!
@@ -64,6 +66,9 @@ function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
   const timer = window.setInterval(() => clock.tick(), 25)
   pause.onclick = () => change(!clock.paused)
   controls.forEach(button => button.onclick = () => change(clock.paused, +button.dataset.speed!))
+  const marketButton = root.querySelector<HTMLButtonElement>("#market")!
+  marketButton.hidden = !world.market
+  marketButton.onclick = () => showMarket(root.querySelector("dialog")!, world)
   const saveButton = root.querySelector<HTMLButtonElement>('#save')!
   saveButton.onclick = () => {
     const status = root.querySelector<HTMLElement>('#save-status')!
@@ -90,6 +95,7 @@ function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
         (event.target as HTMLElement).matches('input,textarea,select,[contenteditable]')) return
     const key = event.key
     if (/^[1-9]$/.test(key)) root.querySelectorAll<HTMLButtonElement>('tbody button')[+key - 1]?.click()
+    else if (key.toLowerCase() === 'm' && world.market) marketButton.click()
     else if (key.toLowerCase() === 's') saveButton.click()
     else if (key === 'Escape') back.click()
     else if (key === ' ') {

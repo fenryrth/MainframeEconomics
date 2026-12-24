@@ -46,6 +46,7 @@ export function contracts(root: HTMLElement, world: World, refresh: () => void) 
     </fieldset>` : ''}`
 
   function review(offer: Offer) {
+    dialog.className = ''
     const { net, perDay } = quote(offer, truck)
     const mill = offer.mill.toUpperCase()
     dialog.innerHTML = `

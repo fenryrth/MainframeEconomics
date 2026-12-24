@@ -1,8 +1,8 @@
 # Næste arbejdspunkt
 
-- **Næste** · [C07](docs/tasks/C.md#c07)
-- **Færdigt** · C07a – 30 dages buddata og afstemt 90-dages prøve.
-- **Første handling** · Vis marked, kurve, seneste betalinger og årsag til stilstand. Test browser og hele etapen.
-- **Seneste test** · Typecheck og 5 målrettede test. 90 dage uden spillerordrer, 23.000 DKK og alle kg afstemt dagligt. 29 leverancer, én på vej. Gem og gendan efter 30 og 90 dage.
-- **Åbne deltrin eller blokeringer** · C07b – markedsskærm og samlet kontrol. West udbetaler kontanter over startkapitalen til sine ejere ved månedsskiftet efter dokumenteret stilstand.
-- **Næste spilbare mål** · C07 viser lager, bud og transaktioner.
+- **Næste** · [D01](docs/tasks/D.md#d01)
+- **Færdigt** · C07b – Markedsvindue med 30-dages kurver, tal og betalinger.
+- **Første handling** · Vis Nord Freights drift og pengestrømme med bilag for hver periode.
+- **Seneste test** · npm run check (39 test), npm run browser og særskilt markedstest i Chromium ved 1280 × 720 og 1600 × 1360 mod 09. Samme kurve og betalinger efter genoptagelse. 90 dage med daglig afstemning.
+- **Åbne deltrin eller blokeringer** · Ingen. West-udbytte og 90-dages prøve er beskrevet i README.
+- **Næste spilbare mål** · D01 viser regnskab med bilag.
