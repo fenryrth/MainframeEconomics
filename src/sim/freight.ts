@@ -1,7 +1,7 @@
 import { lastDay, nextDay } from './calendar'
-import { pay, reserve } from './ledger'
+import { pay, reserve, settle } from './ledger'
 import { quote } from './offers'
-import type { Actor, World } from './world'
+import type { Actor, Mill, World } from './world'
 
 export interface Order {
   actor: Actor
@@ -47,5 +47,40 @@ export function book(world: World, order: Order) {
   lot.location = truck.id
   offer.status = 'booked'
   w.trips.push({ ...order, arrival, departure: w.day, lotId: lot.id, kg: lot.kg })
+  Object.assign(world, w)
+}
+
+export interface Receipt extends Trip {
+  mill: Mill
+  fee: number
+  wage: number
+  net: number
+}
+
+export function advanceDay(world: World) {
+  if (world.day === lastDay) return
+  const day = nextDay(world.day)
+  if (!world.trips.some(t => t.arrival === day)) {
+    world.day = day
+    return
+  }
+  const w = structuredClone(world)
+  w.day = day
+  for (const trip of w.trips.filter(t => t.arrival === day)) {
+    const offer = w.offers.find(o => o.id === trip.offerId)!
+    const truck = w.trucks.find(t => t.id === trip.truckId)!
+    const lot = w.lots.find(l => l.id === trip.lotId)!
+    if (offer.status !== 'booked' || !truck.busy || lot.location !== truck.id) {
+      throw Error('Inconsistent delivery')
+    }
+    settle(w, offer.id)
+    lot.location = offer.mill
+    offer.status = 'delivered'
+    truck.busy = false
+    truck.location = offer.origin
+    const { mill, fee, wage } = offer
+    w.receipts.push({ ...trip, mill, fee, wage, net: quote(offer, truck).net })
+  }
+  w.trips = w.trips.filter(t => t.arrival !== day)
   Object.assign(world, w)
 }

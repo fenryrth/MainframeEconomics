@@ -1,4 +1,4 @@
-import type { Trip } from './freight'
+import type { Receipt, Trip } from './freight'
 import { initialOffers } from './offers'
 import type { Entry } from './ledger'
 import { opening } from '../data/freight'
@@ -29,6 +29,7 @@ export function newWorld() {
     lots,
     offers: initialOffers(),
     trips: [] as Trip[],
+    receipts: [] as Receipt[],
   }
 }
 

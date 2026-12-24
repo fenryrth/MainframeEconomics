@@ -1,8 +1,9 @@
+import { advanceDay } from '../sim/freight'
 import '../ui/terminal.css'
 import { showMenu } from '../ui/menu'
 import { newWorld } from '../sim/world'
 import { date, money } from '../ui/format'
-import { lastDay, nextDay } from '../sim/calendar'
+import { lastDay } from '../sim/calendar'
 import { Clock, speeds } from './clock'
 
 const root = document.querySelector('main')!
@@ -25,7 +26,7 @@ function start() {
   const back = root.querySelector<HTMLButtonElement>('#back')!
   const controls = root.querySelectorAll<HTMLButtonElement>('[data-speed]')
   const clock = new Clock(() => {
-    world.day = nextDay(world.day)
+    advanceDay(world)
     render()
     return world.day !== lastDay
   })
