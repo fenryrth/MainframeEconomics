@@ -9,8 +9,9 @@
     "test": "vitest run",
     "build": "vite build",
     "check": "npm run typecheck && npm test && npm run build",
-    "browser": "npm run build && node tests/browser.mjs",
-    "campaign": "node tests/campaign.mjs"
+    "browser": "npm run offline && node tests/browser.mjs",
+    "campaign": "node tests/campaign.mjs",
+    "offline": "npm run build && node scripts/offline.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
