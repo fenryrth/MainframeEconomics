@@ -1,3 +1,4 @@
+import { updateExchange, type Listing } from './exchange'
 import { registers, validateShares } from './ownership'
 import type { Closure } from './insolvency'
 import type { Loan } from './loan'
@@ -34,6 +35,7 @@ export function newWorld(scenario: 'freight' | 'campaign' = 'freight') {
     cash: { ...opening, ...(scenario === 'campaign' ? capital : {}) },
     market: scenario === 'campaign' ? {
       books: registers(),
+      orders: [] as Listing[],
       closure: undefined as Closure | undefined, loan: undefined as Loan | undefined, westShares: { households: 100 }, nextHarvest: firstDay, goods: [] as GoodsEntry[] } : undefined,
     holds: [] as Entry[],
     ledger: [] as Entry[],
@@ -46,6 +48,7 @@ export function newWorld(scenario: 'freight' | 'campaign' = 'freight') {
     receipts: [] as Receipt[],
   }
   validateShares(world)
+  updateExchange(world)
   return world
 }
 

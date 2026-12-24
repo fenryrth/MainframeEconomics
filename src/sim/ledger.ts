@@ -15,7 +15,9 @@ export interface Entry extends Transfer {
 export function available(w: World, actor: Actor) {
   const balance = w.cash[actor]
   if (balance === undefined) throw Error('Unknown account')
-  return w.holds.reduce((sum, h) => h.from === actor ? sum - h.ore : sum, balance)
+  const unlocked = (w.market?.orders ?? []).reduce((n,o) =>
+    o.owner === actor && o.side === 'bid' ? n - o.price * o.count : n, balance)
+  return w.holds.reduce((sum, h) => h.from === actor ? sum - h.ore : sum, unlocked)
 }
 
 function validate(w: World, t: Transfer) {

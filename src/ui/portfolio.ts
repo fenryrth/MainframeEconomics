@@ -26,6 +26,8 @@ export function portfolio(dialog: HTMLDialogElement, w: World) {
     <h3>MILL ACCOUNTS · SINCE OPENING</h3>
     <table><thead><tr><th>MILL</th><th>REVENUE</th><th>COST</th><th>STOCK</th><th>PROFIT</th></tr></thead>
       <tbody>${stats.join('')}</tbody></table>
+    <h3>HOUSEHOLDS · OPEN ORDERS</h3>
+    ${market.orders.map(o => `<div>${o.mill.toUpperCase()} · ${o.side.toUpperCase()} · ${o.count} × ${money(o.price)} · EXPIRES ${date(o.expires)}</div>`).join('') || 'NO ORDERS'}
     <button id="close">[ESC] BACK</button>`
   dialog.querySelector<HTMLButtonElement>('#close')!.onclick = () => dialog.close()
   dialog.showModal()

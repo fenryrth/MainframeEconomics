@@ -5,7 +5,7 @@ import { firstDay, lastDay } from './calendar'
 import { advanceDay, book } from './freight'
 import { newWorld, type World } from './world'
 
-const version = 6
+const version = 7
 
 export function save(world: World) {
   return JSON.stringify({ version, world })
@@ -14,7 +14,8 @@ export function save(world: World) {
 export function restore(raw: string): World {
   const data = JSON.parse(raw)
   if ((data?.version === 1 || data?.version === 2) && data.world?.scenario === 'freight') data.version = version
-  if ([3, 4, 5].includes(data?.version)) {
+  const legacy = [3, 4, 5, 6].includes(data?.version)
+  if (legacy) {
     if (data.world?.scenario === 'campaign') {
       if (data.version === 3) data.world.cash.bank = 1_000_000
       const opening = newWorld('campaign')
@@ -55,6 +56,10 @@ export function restore(raw: string): World {
     }
     if (w.day >= saved.day) break
     advanceDay(w)
+  }
+  if (legacy && w.market) {
+    const { books, orders: _old, ...rest } = saved.market!
+    saved.market = { books, orders: w.market.orders, ...rest }
   }
   if (save(w) !== JSON.stringify(data)) throw Error('Inconsistent saved game')
   return w
