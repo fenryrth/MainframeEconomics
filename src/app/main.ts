@@ -1,3 +1,4 @@
+import { contracts } from '../ui/contracts'
 import { advanceDay } from '../sim/freight'
 import '../ui/terminal.css'
 import { showMenu } from '../ui/menu'
@@ -20,6 +21,7 @@ function start() {
     </header>
     <p id="company"></p>
     <section></section>
+    <dialog aria-labelledby="terms"></dialog>
     <footer><button id="back">[ESC] MAIN MENU</button>
       <span>[SPACE] PAUSE/PLAY</span><span>[±] SPEED</span></footer>`
   const pause = root.querySelector<HTMLButtonElement>('#pause')!
@@ -31,7 +33,13 @@ function start() {
     return world.day !== lastDay
   })
 
+  let previousOffers: typeof world.offers | undefined
   function render() {
+    // Booking and delivery publish new arrays. Clock ticks should preserve keyboard focus.
+    if (previousOffers !== world.offers) {
+      previousOffers = world.offers
+      contracts(root, world, render)
+    }
     root.querySelector('time')!.textContent = date(world.day)
     root.querySelector('#private')!.textContent = 'PRIVATE  ' + money(world.cash.player)
     root.querySelector('#company')!.textContent = 'NORD FREIGHT   CASH  ' + money(world.cash.nord)
@@ -54,10 +62,16 @@ function start() {
     showMenu(root, start)
   }
   root.onkeydown = event => {
+    if (event.repeat && event.key === 'Enter') {
+      event.preventDefault()
+      return
+    }
+    if (root.querySelector('dialog[open]')) return
     if (event.altKey || event.ctrlKey || event.metaKey ||
         (event.target as HTMLElement).matches('input,textarea,select,[contenteditable]')) return
     const key = event.key
-    if (key === 'Escape') back.click()
+    if (/^[1-9]$/.test(key)) root.querySelectorAll<HTMLButtonElement>('tbody button')[+key - 1]?.click()
+    else if (key === 'Escape') back.click()
     else if (key === ' ') {
       if (!event.repeat) pause.click()
     } else if (['+', '-', '−'].includes(key)) {
@@ -67,7 +81,7 @@ function start() {
     event.preventDefault()
   }
   render()
-  pause.focus()
+  root.querySelector<HTMLButtonElement>('tbody button')?.focus()
 }
 
 showMenu(root, start)

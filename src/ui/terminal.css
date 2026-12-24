@@ -109,3 +109,31 @@ h1 span {
 .workspace button { padding: .3em .6ch }
 .workspace button[aria-pressed=true], #pause:not(:focus) { color: var(--amber) }
 .workspace button:focus { color: var(--black); background: var(--green) }
+
+.workspace section { min-width: 0 }
+.fleet { display: flex; gap: 3ch; margin-bottom: 1.4em }
+.fleet strong, .hint, th, dt { color: var(--amber); font-weight: normal }
+.hint { white-space: pre-wrap; font-size: .85em }
+fieldset { border: 2px solid var(--green); margin: 0; min-width: 0; overflow-x: auto }
+legend { padding: 0 1ch }
+table { width: 100%; text-align: right; border-collapse: collapse; white-space: nowrap }
+th, td { padding: .5em .8ch }
+th:first-child, td:first-child { text-align: left }
+th { border-bottom: 2px solid var(--rule) }
+tr:focus-within, tr:focus-within button { background: var(--green); color: var(--black) }
+button:disabled { color: var(--amber); cursor: default }
+dialog {
+  background: var(--black);
+  color: var(--green);
+  border: 2px solid;
+  padding: 1em 2em;
+  font: inherit;
+}
+dialog::backdrop { background: #040C08C9 }
+dialog h2 { font-size: 1em; margin: 0 }
+dl { display: grid; grid-template-columns: auto auto; border-top: 2px solid var(--rule); padding-top: .6em }
+dd { text-align: right }
+[role=alert] { color: var(--alert) }
+@media (max-height: 800px) {
+  .workspace { font-size: clamp(16px, 1.5vw, 21px) }
+}

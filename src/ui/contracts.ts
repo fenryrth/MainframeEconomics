@@ -1,0 +1,80 @@
+import { book } from '../sim/freight'
+import { quote, type Offer } from '../sim/offers'
+import type { World } from '../sim/world'
+import { amount, date, money } from './format'
+
+export function contracts(root: HTMLElement, world: World, refresh: () => void) {
+  const panel = root.querySelector('section')!
+  const dialog = root.querySelector('dialog')!
+  const truck = world.trucks[0]
+  const trip = world.trips[0]
+  const offers = world.offers.filter(o => o.status === 'open')
+  const rows = offers.map((offer, i) => {
+    const { net, perDay } = quote(offer, truck)
+    return `<tr>
+      <td><button ${truck.busy ? 'disabled' : ''}>[${i + 1}] ${offer.mill.toUpperCase()}</button></td>
+      <td>${offer.kg / 1000} t</td><td>${offer.days}</td>
+      <td>${amount(offer.fee)}</td><td>${amount(offer.wage)}</td>
+      <td>${amount(net)}</td><td>${amount(perDay)}</td>
+    </tr>`
+  })
+  panel.innerHTML = `
+    <div class="fleet">TRUCK 01 · ${truck.capacityKg / 1000} t
+      <strong>${trip ? 'IN TRANSIT' : 'AVAILABLE · AARHUS'}</strong></div>
+    ${trip ? `<p role="status">${trip.kg / 1000} t GRAIN → ${world.offers.find(o => o.id === trip.offerId)!.mill.toUpperCase()}
+      · ARRIVAL ${date(trip.arrival)}</p>` : ''}
+    <fieldset><legend>CONTRACTS · AARHUS · GRAIN · DKK</legend>
+      ${rows.length ? `<table>
+        <thead><tr><th>TO</th><th>CARGO</th><th>DAYS</th><th>FEE</th><th>WAGE</th><th>NET</th><th>NET/DAY</th></tr></thead>
+        <tbody>${rows.join('')}</tbody></table>` : 'NO OPEN CONTRACTS'}
+    </fieldset>
+    <p class="hint">${trip ? 'TRUCK BUSY · CONTRACTS LOCKED UNTIL ARRIVAL' :
+      offers.length ? '[↑↓] SELECT   [ENTER] REVIEW CONTRACT' : ''}</p>`
+
+  function review(offer: Offer) {
+    const { net, perDay } = quote(offer, truck)
+    const mill = offer.mill.toUpperCase()
+    dialog.innerHTML = `
+      <h2 id="terms">NORD FREIGHT · TRUCK 01</h2>
+      <p>AARHUS → ${mill} · ${offer.kg / 1000} t GRAIN · ${offer.days} DAYS</p>
+      <dl>
+        <dt>FEE FROM ${mill} MILL</dt><dd>${money(offer.fee)}</dd>
+        <dt>DRIVER WAGE NOW</dt><dd>−${money(offer.wage)}</dd>
+        <dt>NET</dt><dd>${money(net)}</dd>
+        <dt>NET/DAY</dt><dd>${money(perDay)}</dd>
+      </dl>
+      <dl>
+        <dt>PRIVATE · UNCHANGED</dt><dd>${money(world.cash.player)}</dd>
+        <dt>NORD FREIGHT · NOW</dt><dd>${money(world.cash.nord)}</dd>
+        <dt>AFTER DEPARTURE</dt><dd>${money(world.cash.nord - offer.wage)}</dd>
+        <dt>AFTER DELIVERY</dt><dd>${money(world.cash.nord + net)}</dd>
+      </dl>
+      <div role="alert"></div>
+      <button id="confirm">[ENTER] CONFIRM</button>
+      <button id="cancel">[ESC] CANCEL</button>`
+    dialog.querySelector<HTMLButtonElement>('#cancel')!.onclick = () => dialog.close()
+    dialog.querySelector<HTMLButtonElement>('#confirm')!.onclick = () => {
+      if (!dialog.open) return
+      try {
+        book(world, { actor: 'player', company: 'nord', truckId: truck.id, offerId: offer.id })
+      } catch (error) {
+        dialog.querySelector('[role=alert]')!.textContent = 'ERROR · ' + (error as Error).message
+        return
+      }
+      dialog.close()
+      refresh()
+      root.querySelector<HTMLButtonElement>('#pause')!.focus()
+    }
+    dialog.showModal()
+  }
+
+  const buttons = Array.from(panel.querySelectorAll<HTMLButtonElement>('tbody button'))
+  buttons.forEach((button, i) => {
+    button.onclick = () => review(offers[i])
+    button.onkeydown = event => {
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+      event.preventDefault()
+      buttons[(i + (event.key === 'ArrowUp' ? -1 : 1) + buttons.length) % buttons.length].focus()
+    }
+  })
+}
