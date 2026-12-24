@@ -1,3 +1,4 @@
+import { declare, distributable, register, type Issuer } from '../sim/dividends'
 import { acceptListing } from '../sim/exchange'
 import { controls, millAccounts, mills, security } from '../sim/ownership'
 import type { World } from '../sim/world'
@@ -6,6 +7,7 @@ import { date, money } from './format'
 export function portfolio(dialog: HTMLDialogElement, w: World, refresh: () => void) {
   const market = w.market!
   dialog.className = 'market books'
+  const companies = (['nord', ...mills] as Issuer[]).filter(i => controls(register(w,i), 'player'))
   const holdings = mills.map(mill => {
     const register = market.books[mill]
     const shares = register.holders.player ?? 0
@@ -35,6 +37,11 @@ export function portfolio(dialog: HTMLDialogElement, w: World, refresh: () => vo
         ${trades.map(t => `<div>${date(t.day)} · ${t.count} × ${money(t.price)} · ${t.seller.toUpperCase()} → ${t.buyer.toUpperCase()}</div>`).join('')}
         </details>`
     }).join('')}
+    ${companies.length ? `<details id="management"><summary>MANAGE COMPANY</summary>
+      <select aria-label="Company">${companies.map(i => `<option value="${i}">${i.toUpperCase()}</option>`).join('')}</select>
+      <div id="actions"></div>
+      <div role="alert"></div>
+    </details>` : ''}
     <h3>HOUSEHOLDS · OPEN ORDERS</h3>
     ${market.orders.map(o => {
       const total = o.count * o.price
@@ -46,6 +53,30 @@ export function portfolio(dialog: HTMLDialogElement, w: World, refresh: () => vo
     }).join('') || 'NO ORDERS'}
     <button id="close">[ESC] BACK</button>`
   dialog.querySelector<HTMLButtonElement>('#close')!.onclick = () => dialog.close()
+  const company = dialog.querySelector<HTMLSelectElement>('#management select')
+  if (company) {
+    const actions = dialog.querySelector<HTMLElement>('#actions')!
+    const error = dialog.querySelector<HTMLElement>('#management [role=alert]')!
+    function management() {
+      const issuer = company!.value as Issuer
+      error.textContent = ''
+      const cap = distributable(w, issuer)
+      const pending = market.decisions.find(d => d.issuer === issuer && d.day === w.day)
+      actions.innerHTML = pending ? `DUE TOMORROW · ${money(pending.perShare)} PER SHARE` :
+        cap > 0 ? `<label>DIVIDEND · ØRE PER SHARE (MAX ${cap})
+        <input type="number" step="1" min="1" max="${cap}" value="${Math.min(cap,100)}"></label>
+        <button id="declare">[DECLARE FOR TOMORROW]</button>` : 'NO DISTRIBUTABLE PROFIT'
+      const button = actions.querySelector<HTMLButtonElement>('#declare')
+      if (button) button.onclick = () => {
+        try {
+          declare(w, 'player', issuer, actions.querySelector('input')!.valueAsNumber)
+          management()
+        } catch (e) { error.textContent = 'ERROR · ' + (e as Error).message }
+      }
+    }
+    company.onchange = management
+    management()
+  }
   dialog.querySelectorAll<HTMLButtonElement>('[data-order]').forEach(button => {
     button.onclick = () => {
       try {

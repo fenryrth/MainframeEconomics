@@ -173,3 +173,6 @@ dd { text-align: right }
 .columns dd { margin: 0 }
 .columns dt:last-of-type, .columns dd:last-of-type { font-weight: bold; color: var(--green) }
 @media (max-width: 880px) { .columns { grid-template-columns: 1fr; gap: 0 } }
+.workspace input { width: 9ch; font: inherit; background: var(--black); color: var(--green); border: 1px solid }
+#management { margin: .6em 0 }
+#management select { margin: .4em 0 }

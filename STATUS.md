@@ -1,8 +1,8 @@
 # Næste arbejdspunkt
 
-- **Næste** · [E05](docs/tasks/E.md#e05)
-- **Færdigt** · E05a – Udbytte begrænset af frie midler og optjent overskud.
-- **Første handling** · Vis udbyttebeslutning for kontrollerede selskaber.
-- **Seneste test** · Typecheck og 13 målrettede test af udbytte, 60/40, ejerskifte, betalingsdag og genoptagelse. Husholdningernes mølleudbytte på 258,60 DKK afstemt efter 90 dage.
-- **Åbne deltrin eller blokeringer** · E05b – brugerflade og browserprøve. Format 8 afviser tidligere kampagner og bevarer fragtprøven.
-- **Næste spilbare mål** · E05 giver udbytte.
+- **Næste** · [E06](docs/tasks/E.md#e06)
+- **Færdigt** · E05b – Udbyttebeslutning i den private portefølje.
+- **Første handling** · Styr møllens maksimale bud fra selskabsvælgeren ved stemmeflertal.
+- **Seneste test** · Typecheck og Chromium ved 1280 × 720 og 1600 × 1360 mod 09. Nord Freight erklærede 1 DKK pr. aktie. Privat saldo steg til 5.100 DKK dagen efter.
+- **Åbne deltrin eller blokeringer** · Ingen.
+- **Næste spilbare mål** · E06 giver kontrol ved aktieflertal.
