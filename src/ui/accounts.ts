@@ -1,4 +1,4 @@
-import { purchase } from '../sim/fleet'
+import { purchase, resaleValue, sell } from '../sim/fleet'
 import { truckLoan, truckPrice } from '../data/campaign'
 import { borrow, schedule, repayArrears } from '../sim/loan'
 import { firstDay } from '../sim/calendar'
@@ -40,14 +40,20 @@ export function showAccounts(dialog: HTMLDialogElement, w: World, refresh: () =>
         <dt>CONTRIBUTION</dt><dd>${money(report.contribution)}</dd>
         <dt>INTEREST</dt><dd>${money(report.interest)}</dd>
         <dt>DEPRECIATION</dt><dd>${money(report.depreciation)}</dd>
+        <dt>DISPOSALS</dt><dd>${money(report.disposal)}</dd>
         <dt>RESULT</dt><dd>${money(report.result)}</dd>
       </dl></div></div>
       ${w.market && month === current ? loanPanel(w) : ''}
-      ${month === current && w.trucks.some(t => t.owner === 'dealer' && t.id === 'truck-02') ?
+      ${month === current && !w.ledger.some(e => e.ref === 'buy-truck-02') && w.trucks.some(t => t.owner === 'dealer' && t.id === 'truck-02') ?
         `<details><summary>DEALER · TRUCK 02 · ${money(truckPrice)}</summary>
           AARHUS · 10 t · NORD FREIGHT
           <button id="buy">[BUY FOR ${money(truckPrice)}]</button>
           <div id="buy-error" role="alert"></div></details>` : ''}
+      ${month === current && w.market ? w.trucks.filter(t => t.owner === 'nord' && !t.busy).map(t =>
+        `<details><summary>SELL ${t.id.toUpperCase()} · ${money(resaleValue(w,t.id))}</summary>
+          TRANSFER TO DEALER
+          <button data-sell="${t.id}">[CONFIRM SALE]</button>
+          <div role="alert"></div></details>`).join('') : ''}
       <h3>VOUCHERS · POSTING DATE</h3>
       ${report.entries.map(e => `<details>
         <summary>${date(e.day)} · ${e.from.toUpperCase()} → ${e.to.toUpperCase()} · ${money(e.ore)}</summary>
@@ -58,6 +64,17 @@ export function showAccounts(dialog: HTMLDialogElement, w: World, refresh: () =>
     const next = dialog.querySelector<HTMLButtonElement>('#next')!
     const close = dialog.querySelector<HTMLButtonElement>('#close')!
     close.onclick = () => dialog.close()
+    dialog.querySelectorAll<HTMLButtonElement>('[data-sell]').forEach(button => {
+      button.onclick = () => {
+        try {
+          sell(w, 'player', 'nord', button.dataset.sell!)
+          refresh()
+          render()
+        } catch (error) {
+          button.nextElementSibling!.textContent = 'ERROR · ' + (error as Error).message
+        }
+      }
+    })
     const buy = dialog.querySelector<HTMLButtonElement>('#buy')
     if (buy) buy.onclick = () => {
       try {

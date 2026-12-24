@@ -28,7 +28,7 @@ function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
       ${speeds.map(s => `<button data-speed="${s}">[${s}×]</button>`).join('')}
       <span style="margin-left:auto" id="private"></span>
     </header>
-    <p id="company"></p>
+    <p><span id="company"></span> <span id="warning" role="alert"></span></p>
     <section></section>
     <dialog aria-labelledby="terms"></dialog>
     <footer><button id="back">[ESC] MAIN MENU</button>
@@ -55,6 +55,10 @@ function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
     root.querySelector('time')!.textContent = date(world.day)
     root.querySelector('#private')!.textContent = 'PRIVATE  ' + money(world.cash.player)
     root.querySelector('#company')!.textContent = 'NORD FREIGHT   CASH  ' + money(world.cash.nord)
+    const late = world.market?.loan?.plan.filter(i => i.status === 'overdue') ?? []
+    const warning = root.querySelector('#warning')!
+    const message = late.length ? `! ${late.length} OVERDUE · [A] PAY OR SELL` : ''
+    if (warning.textContent !== message) warning.textContent = message
     pause.textContent = world.day === lastDay ? 'END OF 2050' : clock.paused ? '|| PAUSED' : '> RUNNING'
     pause.disabled = world.day === lastDay
     controls.forEach(button => button.setAttribute('aria-pressed', String(+button.dataset.speed! === clock.speed)))

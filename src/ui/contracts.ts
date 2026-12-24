@@ -13,7 +13,7 @@ export function contracts(root: HTMLElement, world: World, refresh: () => void) 
   const rival = world.trips.find(t => t.company === 'west')
   const offers = world.offers.filter(o => o.status === 'open')
   const receipt = world.receipts.filter(r => r.company === 'nord').at(-1)
-  const rows = offers.map((offer, i) => {
+  const rows = !truck ? [] : offers.map((offer, i) => {
     const { net, perDay } = quote(offer, truck)
     return `<tr>
       <td><button ${truck.busy ? 'disabled' : ''}>[${i + 1}] ${offer.mill.toUpperCase()}</button></td>
@@ -34,9 +34,9 @@ export function contracts(root: HTMLElement, world: World, refresh: () => void) 
     <fieldset><legend>CONTRACTS · AARHUS · GRAIN · DKK</legend>
       ${rows.length ? `<table>
         <thead><tr><th>TO</th><th>CARGO</th><th>DAYS</th><th>FEE</th><th>WAGE</th><th>NET</th><th>NET/DAY</th>${world.market ? '<th>WEST FROM</th>' : ''}</tr></thead>
-        <tbody>${rows.join('')}</tbody></table>` : 'NO OPEN CONTRACTS'}
+        <tbody>${rows.join('')}</tbody></table>` : truck ? 'NO OPEN CONTRACTS' : 'NO TRUCK · CHECK ACCOUNTS'}
     </fieldset>
-    <p class="hint">${truck.busy ? 'TRUCK BUSY · CONTRACTS LOCKED UNTIL ARRIVAL' :
+    <p class="hint">${!truck ? '' : truck.busy ? 'TRUCK BUSY · CONTRACTS LOCKED UNTIL ARRIVAL' :
       offers.length ? '[↑↓] SELECT   [ENTER] REVIEW CONTRACT' : ''}</p>
     ${receipt ? `<fieldset id="receipt" role="status">
       <legend>LAST RECEIPT · ${date(receipt.arrival)}</legend>
