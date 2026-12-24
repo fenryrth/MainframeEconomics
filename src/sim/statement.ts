@@ -52,7 +52,7 @@ export function accounts(w: World, month: string) {
   let disposal = 0
   for (const asset of vehicles) {
     const age = period(month) - period(asset.month)
-    const sale = w.ledger.find(e => e.ref === 'resale-' + asset.id)
+    const sale = w.ledger.find(e => e.ref === 'resale-' + asset.id || e.ref === 'liquidate-' + asset.id)
     if (sale && sale.day.slice(0,7) <= month) {
       if (sale.day.startsWith(month)) disposal += sale.ore - bookValue(asset.cost, age)
       continue
@@ -64,15 +64,18 @@ export function accounts(w: World, month: string) {
 
   const loan = w.market?.loan
   const throughMonth = w.ledger.filter(e => e.day.slice(0, 7) <= month)
-  const due = loan?.plan.filter(i => i.day <= w.day && i.day.slice(0,7) <= month) ?? []
+  const closure = w.market?.closure
+  const ended = closure && closure.day.slice(0,7) <= month
+  const due = loan?.plan.filter(i => i.day <= (closure?.day ?? w.day) && i.day.slice(0,7) <= month) ?? []
   const interest = due.filter(i => i.day.startsWith(month)).reduce((s,i) => s + i.interest, 0)
   const principal = throughMonth.reduce((sum,e) =>
     sum + (e.ref === 'truck-loan' ? e.ore : e.ref.endsWith(':principal') ? -e.ore : 0), 0)
   const unpaid = due.reduce((s,i) => s + i.interest, 0) -
     throughMonth.filter(e => e.ref.endsWith(':interest')).reduce((s,e) => s + e.ore, 0)
-  const liabilities = principal + unpaid
+  const liabilities = ended ? 0 : principal + unpaid
   const assets = report.closingCash + trucks
   return { ...report, closed, depreciation, trucks, interest, assets, liabilities,
-    equity: assets - liabilities, disposal, result: report.contribution + disposal - interest - depreciation,
+    equity: assets - liabilities, disposal, result: report.contribution + disposal - interest - depreciation +
+      (closure?.day.startsWith(month) ? closure.bankLoss : 0),
     cashFlow: report.incoming - report.outgoing }
 }

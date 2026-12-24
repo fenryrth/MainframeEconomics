@@ -1,4 +1,5 @@
-import { serviceDebt } from './loan'
+import { windUp } from './insolvency'
+import { inDefault, serviceDebt } from './loan'
 import { distributeWestSurplus, reorder } from './market'
 import { production } from './production'
 import { lastDay, nextDay } from './calendar'
@@ -24,6 +25,7 @@ export function book(world: World, order: Order) {
   // Stage all changes, including both journal entries, before publishing them.
   const w = structuredClone(world)
   const { actor, company, truckId, offerId } = order
+  if (company === 'nord' && inDefault(w)) throw Error('Company in liquidation')
   const authorized = (company === 'nord' && actor === 'player' && w.nordShares.player > 50) ||
     (company === 'west' && actor === 'households' && (w.market?.westShares.households ?? 0) > 50)
   if (!authorized) {
@@ -93,6 +95,7 @@ export function advanceDay(world: World) {
     world.day = day
     finishDay(world)
     serviceDebt(world)
+    windUp(world)
     return
   }
   const w = structuredClone(world)
@@ -115,5 +118,6 @@ export function advanceDay(world: World) {
   w.trips = w.trips.filter(t => t.arrival !== day)
   finishDay(w)
   serviceDebt(w)
+  windUp(w)
   Object.assign(world, w)
 }

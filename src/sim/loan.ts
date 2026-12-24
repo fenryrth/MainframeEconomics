@@ -1,4 +1,4 @@
-import { truckLoan } from '../data/campaign'
+import { defaultLimit, truckLoan } from '../data/campaign'
 import { available, pay } from './ledger'
 import type { Actor, World } from './world'
 
@@ -21,7 +21,7 @@ export function schedule(start: string) {
     const payment = i + 1 === months ? remaining : Math.floor(principal / months)
     const interest = Math.round(remaining * monthlyBps / 10_000)
     remaining -= payment
-    return { status: 'scheduled' as 'scheduled' | 'overdue' | 'paid', day: due.toISOString().slice(0, 10), payment, interest, remaining }
+    return { status: 'scheduled' as 'scheduled' | 'overdue' | 'paid' | 'closed', day: due.toISOString().slice(0, 10), payment, interest, remaining }
   })
 }
 
@@ -61,8 +61,13 @@ export function serviceDebt(w: World) {
 }
 
 export function repayArrears(w: World, actor: Actor, company: Actor) {
+  if (inDefault(w)) throw Error('Company in liquidation')
   if (actor !== 'player' || company !== 'nord' || w.nordShares.player <= 50) throw Error('No authority')
   const item = w.market?.loan?.plan.find(i => i.status === 'overdue')
   if (!item) throw Error('No arrears')
   collect(w, item, true)
+}
+
+export function inDefault(w: World) {
+  return (w.market?.loan?.plan.filter(i => i.status === 'overdue').length ?? 0) >= defaultLimit
 }

@@ -1,3 +1,4 @@
+import { inDefault } from './loan'
 import { bookValue } from './statement'
 import { firstDay } from './calendar'
 import { truckPrice, fleetPolicy } from '../data/campaign'
@@ -5,6 +6,7 @@ import { pay } from './ledger'
 import type { Actor, World } from './world'
 
 export function purchase(w: World, actor: Actor, company: Actor, truckId: string) {
+  if (inDefault(w)) throw Error('Company in liquidation')
   if (!w.market || actor !== 'player' || company !== 'nord' || w.nordShares.player <= 50) {
     throw Error('No authority for purchase')
   }
@@ -25,6 +27,7 @@ export function resaleValue(w: World, truckId: string) {
 }
 
 export function sell(w: World, actor: Actor, company: Actor, id: string) {
+  if (inDefault(w)) throw Error('Company in liquidation')
   if (!w.market || actor !== 'player' || company !== 'nord' || w.nordShares.player <= 50) {
     throw Error('No authority for sale')
   }

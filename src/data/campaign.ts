@@ -14,3 +14,4 @@ export const graceDays = 3
 export const truckLoan = { principal: 100_000, monthlyBps: 100, months: 10 }
 export const truckPrice = 250_000
 export const fleetPolicy = { openingValue: 250_000, residual: 25_000, months: 60, resaleBps: 8000 }
+export const defaultLimit = 3
