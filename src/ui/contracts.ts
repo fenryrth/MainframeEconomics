@@ -7,6 +7,10 @@ import { amount, date, money } from './format'
 export function contracts(root: HTMLElement, world: World, refresh: () => void) {
   const panel = root.querySelector('section')!
   const dialog = root.querySelector('dialog')!
+  if (world.market?.closure) {
+    panel.innerHTML = '<p>NORD FREIGHT CLOSED · OPEN ACCOUNTS FOR DETAILS</p>'
+    return
+  }
   const fleet = world.trucks.filter(t => t.owner === 'nord')
   const truck = fleet.find(t => !t.busy) ?? fleet[0]
   const label = (id: string) => id.replace('-', ' ').toUpperCase()

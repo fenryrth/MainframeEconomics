@@ -45,6 +45,8 @@ Regnskabsvinduet sætter spillet på pause. I indeværende måned kan Nord Freig
 
 Måneden afsluttes ved overgangen til den næste måned. Begge biler har en startværdi på 2.500 DKK og afskrives lineært til 250 DKK over 60 måneder fra og med købsmåneden. En eventuel øredifference tages i sidste måned. Resultatet medtager påløbne renter og afskrivninger. Afdrag påvirker gæld og likviditet.
 
+Ved restance kan du sælge en ledig bil til forhandleren for 80 % af bogført værdi, afrundet ned til hele øre. Forhandleren starter med 5.000 DKK. Ved tre ubetalte månedsydelser stopper nye ordrer. Efter aktive ture er afsluttet, sælges bilerne, banken får betaling op til sit tilgodehavende, og ejeren modtager resten. Et eventuelt banktab vises særskilt og flytter ingen penge.
+
 ### Marked og konkurrence
 
 Tryk M for at se møllernes lagre, de seneste betalinger og faktiske fragtbud i de sidste 30 dage. Åbn ALL BIDS for dato og beløb pr. bud. Vinduet viser et øjebliksbillede. Uret fortsætter, hvis du ikke har sat det på pause.

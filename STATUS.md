@@ -1,8 +1,8 @@
 # Næste arbejdspunkt
 
-- **Næste** · [D06](docs/tasks/D.md#d06)
-- **Færdigt** · D06b – Afvikling efter tre ubetalte ydelser og afsluttede ture.
-- **Første handling** · Vis fordeling og kreditorens tab, efterprøv i browser og kør samlet kontrol.
-- **Seneste test** · Typecheck og 3 afviklingstest. To ubetalte ydelser bevarer firmaet. Tre udløser afvikling efter ankomst. Salg af afskrevet bil, banktab, afstemning og genoptagelse.
-- **Åbne deltrin eller blokeringer** · D06c – visning og afsluttende prøve. Ejeren har valgt tre ubetalte månedsydelser.
-- **Næste spilbare mål** · D06 viser fordelingen efter betalingskrise.
+- **Næste** · [E01](docs/tasks/E.md#e01)
+- **Færdigt** · D06c – Synlig afvikling og kreditorbetaling efter tre ubetalte månedsydelser.
+- **Første handling** · Udvid ejerbøgerne og afled møllernes tal fra posteringerne.
+- **Seneste test** · npm run check (52 test) og npm run browser bestået. Chromium mod 09 ved 1280 × 720 og 1600 × 1360. Afvikling 1. august 1950, bank 615 DKK, ejer 3.031 DKK. Kontrolleret efter gem og genoptagelse.
+- **Åbne deltrin eller blokeringer** · E01a – beholdninger og møllernes regnskab. E01b – vis ejerandele.
+- **Næste spilbare mål** · E03 giver privat aktiehandel.

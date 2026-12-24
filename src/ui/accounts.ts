@@ -1,6 +1,6 @@
 import { purchase, resaleValue, sell } from '../sim/fleet'
 import { truckLoan, truckPrice } from '../data/campaign'
-import { borrow, schedule, repayArrears } from '../sim/loan'
+import { borrow, inDefault, schedule, repayArrears } from '../sim/loan'
 import { firstDay } from '../sim/calendar'
 import { accounts } from '../sim/statement'
 import type { World } from '../sim/world'
@@ -12,6 +12,8 @@ export function showAccounts(dialog: HTMLDialogElement, w: World, refresh: () =>
   dialog.className = 'market books'
   function render() {
     const report = accounts(w, month)
+    const closed = w.market?.closure
+    const trading = month === current && !closed && !inDefault(w)
     dialog.innerHTML = `
       <h2 id="terms">NORD FREIGHT · ACCOUNTS · ${month}</h2>
       <button id="prev" ${month === firstDay.slice(0,7) ? 'disabled' : ''}>[←] PREV</button>
@@ -43,13 +45,19 @@ export function showAccounts(dialog: HTMLDialogElement, w: World, refresh: () =>
         <dt>DISPOSALS</dt><dd>${money(report.disposal)}</dd>
         <dt>RESULT</dt><dd>${money(report.result)}</dd>
       </dl></div></div>
-      ${w.market && month === current ? loanPanel(w) : ''}
-      ${month === current && !w.ledger.some(e => e.ref === 'buy-truck-02') && w.trucks.some(t => t.owner === 'dealer' && t.id === 'truck-02') ?
+      ${closed && month >= closed.day.slice(0,7) ? `
+        <h3>LIQUIDATION · ${date(closed.day)}</h3>
+        <dl><dt>BANK CLAIM</dt><dd>${money(closed.claim)}</dd>
+          <dt>PAID TO BANK</dt><dd>${money(closed.bankPaid)}</dd>
+          <dt>BANK LOSS · NON-CASH</dt><dd>${money(closed.bankLoss)}</dd>
+          <dt>PAID TO OWNER</dt><dd>${money(closed.ownerPaid)}</dd></dl>` : ''}
+      ${w.market && trading ? loanPanel(w) : ''}
+      ${trading && !w.ledger.some(e => e.ref === 'buy-truck-02') && w.trucks.some(t => t.owner === 'dealer' && t.id === 'truck-02') ?
         `<details><summary>DEALER · TRUCK 02 · ${money(truckPrice)}</summary>
           AARHUS · 10 t · NORD FREIGHT
           <button id="buy">[BUY FOR ${money(truckPrice)}]</button>
           <div id="buy-error" role="alert"></div></details>` : ''}
-      ${month === current && w.market ? w.trucks.filter(t => t.owner === 'nord' && !t.busy).map(t =>
+      ${trading && w.market ? w.trucks.filter(t => t.owner === 'nord' && !t.busy).map(t =>
         `<details><summary>SELL ${t.id.toUpperCase()} · ${money(resaleValue(w,t.id))}</summary>
           TRANSFER TO DEALER
           <button data-sell="${t.id}">[CONFIRM SALE]</button>

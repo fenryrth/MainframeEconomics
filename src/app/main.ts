@@ -1,3 +1,4 @@
+import { inDefault } from '../sim/loan'
 import { showAccounts } from '../ui/accounts'
 import { showMarket } from '../ui/market'
 import { loadLocal, storeLocal } from './storage'
@@ -57,7 +58,8 @@ function start(world: ReturnType<typeof newWorld>, previousSave?: string) {
     root.querySelector('#company')!.textContent = 'NORD FREIGHT   CASH  ' + money(world.cash.nord)
     const late = world.market?.loan?.plan.filter(i => i.status === 'overdue') ?? []
     const warning = root.querySelector('#warning')!
-    const message = late.length ? `! ${late.length} OVERDUE · [A] PAY OR SELL` : ''
+    const message = world.market?.closure ? 'CLOSED · [A] SETTLEMENT' :
+      inDefault(world) ? 'IN LIQUIDATION · NO NEW ORDERS' : late.length ? `! ${late.length} OVERDUE · [A] PAY OR SELL` : ''
     if (warning.textContent !== message) warning.textContent = message
     pause.textContent = world.day === lastDay ? 'END OF 2050' : clock.paused ? '|| PAUSED' : '> RUNNING'
     pause.disabled = world.day === lastDay
