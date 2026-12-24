@@ -10,6 +10,7 @@ export interface Offer {
   days: number
   fee: number
   wage: number
+  stockAtBid?: number
   status: 'open' | 'booked' | 'delivered'
 }
 

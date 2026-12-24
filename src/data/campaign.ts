@@ -5,3 +5,8 @@ export const field = {
 }
 export const millWage = 5_000
 export const flourPrice = 65_000
+export const targetKg = 20_000
+export const bids = {
+  odense: { min: 25_000, max: 35_000 },
+  aalborg: { min: 30_000, max: 50_000 },
+}

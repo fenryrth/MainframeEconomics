@@ -1,8 +1,8 @@
 # Næste arbejdspunkt
 
-- **Næste** · [C05](docs/tasks/C.md#c05)
-- **Færdigt** · C04 – Mølleløn, melproduktion, salg og forbrug.
-- **Første handling** · Dan nye fragtbud ud fra mangel og disponible penge. Lad NEW starte kampagnen.
-- **Seneste test** · Typecheck og npm test -- production (4 bestået). Betalt kredsløb giver 20, 230 og 50 DKK i overskud og 300 DKK i nettoudgift. Ingen forarbejdning før levering. Usælgeligt mel bevares.
-- **Åbne deltrin eller blokeringer** · Ingen.
-- **Næste spilbare mål** · C05 starter kampagnens gentagne tilbud.
+- **Næste** · [C06](docs/tasks/C.md#c06)
+- **Færdigt** · C05 – Nye bud efter lagerbehov og betalingsevne i kampagnen.
+- **Første handling** · Opret en selvstændig konkurrent med synlig frist og samme bookingregler.
+- **Seneste test** · Typecheck, 8 målrettede test og npm run browser. To Odense-ture gav 2.460 DKK. Kontrolleret budgrundlag i vindue mod 09 ved 1280 × 720 og 1600 × 1360.
+- **Åbne deltrin eller blokeringer** · Ingen. Budrammer og mål på 20 t står i src/data/campaign.ts.
+- **Næste spilbare mål** · C06 giver konkurrence om turene.

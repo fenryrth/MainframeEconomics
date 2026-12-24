@@ -12,7 +12,7 @@ const root = document.querySelector('main')!
 
 function menu() {
   const { world, raw, reason } = loadLocal()
-  showMenu(root, () => start(newWorld()), world
+  showMenu(root, () => start(newWorld('campaign')), world
     ? { savedDate: date(world.day), run: () => start(world, raw) }
     : { reason })
 }

@@ -1,3 +1,4 @@
+import { reorder } from './market'
 import { production } from './production'
 import { lastDay, nextDay } from './calendar'
 import { pay, reserve, settle } from './ledger'
@@ -64,6 +65,7 @@ export function advanceDay(world: World) {
   if (!world.trips.some(t => t.arrival === day)) {
     world.day = day
     production(world)
+    reorder(world)
     return
   }
   const w = structuredClone(world)
@@ -85,5 +87,6 @@ export function advanceDay(world: World) {
   }
   w.trips = w.trips.filter(t => t.arrival !== day)
   production(w)
+  reorder(w)
   Object.assign(world, w)
 }

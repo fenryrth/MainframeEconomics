@@ -1,3 +1,4 @@
+import { targetKg } from '../data/campaign'
 import { book } from '../sim/freight'
 import { quote, type Offer } from '../sim/offers'
 import type { World } from '../sim/world'
@@ -46,6 +47,7 @@ export function contracts(root: HTMLElement, world: World, refresh: () => void) 
     const mill = offer.mill.toUpperCase()
     dialog.innerHTML = `
       <h2 id="terms">NORD FREIGHT · TRUCK 01</h2>
+      <p>${offer.stockAtBid === undefined ? "OPENING CONTRACT" : `STOCK AT BID · ${offer.stockAtBid / 1000} t OF ${targetKg / 1000} t TARGET`}</p>
       <p>AARHUS → ${mill} · ${offer.kg / 1000} t GRAIN · ${offer.days} DAYS</p>
       <dl>
         <dt>FEE FROM ${mill} MILL</dt><dd>${money(offer.fee)}</dd>
