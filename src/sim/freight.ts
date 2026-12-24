@@ -46,7 +46,7 @@ export function book(world: World, order: Order) {
   truck.location = 'in transit'
   lot.location = truck.id
   offer.status = 'booked'
-  w.trips.push({ ...order, arrival, departure: w.day, lotId: lot.id, kg: lot.kg })
+  w.trips.push({ actor, company, truckId, offerId, arrival, departure: w.day, lotId: lot.id, kg: lot.kg })
   Object.assign(world, w)
 }
 

@@ -21,6 +21,10 @@ export function newWorld() {
   }))
   return {
     day: firstDay,
+    scenario: 'freight',
+    seed: 1950,
+    randomPosition: 0,
+    nextId: 1,
     cash: { ...opening },
     holds: [] as Entry[],
     ledger: [] as Entry[],
