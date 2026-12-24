@@ -30,3 +30,7 @@ Hvert af de tre seeds gav nedenstående tal. Første høstdato varierer kun lidt
 | Automatisk | 3.801 | 360 | 36 | 26 | 2.994 | 32.800 | 1,81–2,19 |
 
 Den automatiske prøve har fortsat perioder med usolgt mel indtil næste måneds udbetaling. M viser manglende købekraft. Højere minimum, manglende udlodninger og opsparing hos ejeren kan reducere aktiviteten. Den fulde journal i hukommelsen er større end gemningen. Den passive sluttilstand fyldte ca. 20 MB som JSON.
+
+## F07 · Kontrol fra ren installation
+
+Alle seks varianter gentog F04-resultaterne med samme antal ture og samme størrelse på gemningerne. De tolv gennemspilninger havde ingen afstemningsfejl, og hver indlæst sluttilstand svarede til den oprindelige. Tiden pr. par inklusive indlæsning var 3,29–5,35 sekunder ved passiv drift og 2,03–2,36 sekunder med automatisk drift i testmiljøet med Node.js 24.22.3.
