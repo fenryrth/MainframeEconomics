@@ -1,3 +1,4 @@
+import { harvest } from './production'
 import { lastDay, nextDay } from './calendar'
 import { pay, reserve, settle } from './ledger'
 import { quote } from './offers'
@@ -62,6 +63,7 @@ export function advanceDay(world: World) {
   const day = nextDay(world.day)
   if (!world.trips.some(t => t.arrival === day)) {
     world.day = day
+    harvest(world)
     return
   }
   const w = structuredClone(world)
@@ -82,5 +84,6 @@ export function advanceDay(world: World) {
     w.receipts.push({ ...trip, mill, fee, wage, net: quote(offer, truck).net })
   }
   w.trips = w.trips.filter(t => t.arrival !== day)
+  harvest(w)
   Object.assign(world, w)
 }

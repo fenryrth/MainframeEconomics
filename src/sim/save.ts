@@ -17,7 +17,8 @@ export function restore(raw: string): World {
 
   // Rebuild independently from the player's dated orders. Only return the
   // trusted simulation if all balances, references and pending actions match.
-  const w = newWorld()
+  if (saved.scenario !== 'freight' && saved.scenario !== 'campaign') throw Error('Unknown scenario')
+  const w = newWorld(saved.scenario)
   const orders = [...saved.receipts, ...saved.trips]
   let index = 0
   while (true) {

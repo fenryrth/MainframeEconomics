@@ -1,8 +1,8 @@
 # Næste arbejdspunkt
 
-- **Næste** · [C03](docs/tasks/C.md#c03)
-- **Færdigt** · C02 – Lokal gemning og genoptagelse på pause.
-- **Første handling** · Opret et særskilt kampagnescenarie med gård og salg af korn.
-- **Seneste test** · Typecheck og npm run browser med lokal Chromium. Genindlæsning dag to, ankomst dag tre, afvist overskrivning og simuleret lagerfejl. 08 og 09 ved begge størrelser, status og dato kontrolleret.
-- **Åbne deltrin eller blokeringer** · Ingen.
+- **Næste** · [C04](docs/tasks/C.md#c04)
+- **Færdigt** · C03 – Kampagnens gård, lønnet høst og møllernes køb i Aarhus.
+- **Første handling** · Omdan leveret korn og bogfør husholdningernes køb og forbrug.
+- **Seneste test** · Typecheck og npm test -- production save (4 bestået). Høstinterval, køb, ejerskab, manglende penge og genoptagelse.
+- **Åbne deltrin eller blokeringer** · Ingen. Gården starter med 1.000 DKK og høster tidligst hver tredje dag, ét usolgt parti ad gangen.
 - **Næste spilbare mål** · C05 starter kampagnens gentagne tilbud.

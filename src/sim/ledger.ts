@@ -13,7 +13,9 @@ export interface Entry extends Transfer {
 }
 
 export function available(w: World, actor: Actor) {
-  return w.holds.reduce((sum, h) => h.from === actor ? sum - h.ore : sum, w.cash[actor])
+  const balance = w.cash[actor]
+  if (balance === undefined) throw Error('Unknown account')
+  return w.holds.reduce((sum, h) => h.from === actor ? sum - h.ore : sum, balance)
 }
 
 function validate(w: World, t: Transfer) {
@@ -33,9 +35,9 @@ export function reserve(w: World, transfer: Transfer) {
 }
 
 function move(w: World, t: Transfer, type: 'payment' | 'settle') {
-  const credit = w.cash[t.to] + t.ore
+  const credit = w.cash[t.to]! + t.ore
   if (!Number.isSafeInteger(credit)) throw Error('Balance overflow')
-  w.cash[t.from] -= t.ore
+  w.cash[t.from] = w.cash[t.from]! - t.ore
   w.cash[t.to] = credit
   w.ledger.push({ ...t, type, day: w.day })
 }

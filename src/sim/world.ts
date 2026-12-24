@@ -1,10 +1,12 @@
+import { capital } from '../data/campaign'
+import type { GoodsEntry } from './production'
 import type { Receipt, Trip } from './freight'
 import { initialOffers } from './offers'
 import type { Entry } from './ledger'
 import { opening } from '../data/freight'
 import { firstDay } from './calendar'
 
-export type Actor = keyof typeof opening
+export type Actor = keyof typeof opening | keyof typeof capital
 export type Mill = 'odense' | 'aalborg'
 
 export interface Lot {
@@ -15,17 +17,18 @@ export interface Lot {
   kg: number
 }
 
-export function newWorld() {
+export function newWorld(scenario: 'freight' | 'campaign' = 'freight') {
   const lots: Lot[] = (['odense', 'aalborg'] as const).map(owner => ({
     id: 'grain-' + owner, owner, location: 'aarhus', product: 'grain', kg: 10_000,
   }))
   return {
     day: firstDay,
-    scenario: 'freight',
+    scenario,
     seed: 1950,
     randomPosition: 0,
     nextId: 1,
-    cash: { ...opening },
+    cash: { ...opening, ...(scenario === 'campaign' ? capital : {}) },
+    market: scenario === 'campaign' ? { nextHarvest: firstDay, goods: [] as GoodsEntry[] } : undefined,
     holds: [] as Entry[],
     ledger: [] as Entry[],
     nordShares: { player: 100 },
