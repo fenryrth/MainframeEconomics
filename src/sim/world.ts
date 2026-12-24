@@ -1,3 +1,4 @@
+import type { Entry } from './ledger'
 import { opening } from '../data/freight'
 import { firstDay } from './calendar'
 
@@ -19,6 +20,8 @@ export function newWorld() {
   return {
     day: firstDay,
     cash: { ...opening },
+    holds: [] as Entry[],
+    ledger: [] as Entry[],
     nordShares: { player: 100 },
     trucks: [{ id: 'truck-01', owner: 'nord', location: 'aarhus', capacityKg: 10_000, busy: false }],
     lots,

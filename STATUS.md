@@ -1,8 +1,8 @@
 # Næste arbejdspunkt
 
-- **Næste** · [B02](docs/tasks/B.md#b02)
-- **Færdigt** · B01 – Startverden med fem konti, to partier, ejerbog og bil.
-- **Første handling** · Tilføj betaling, reservation og indfrielse efter grundreglerne i docs/ECONOMY.md.
-- **Seneste test** · npm test -- world og typecheck. To uafhængige spil, 20.000 DKK, 20.000 kg, 100 aktier, én bil. Chromium 1600 × 1360 og 1280 × 720, private og selskabets saldi efter arbejdsskærmen og 09.
+- **Næste** · [B03](docs/tasks/B.md#b03)
+- **Færdigt** · B02 – Bogføring af betaling, reservation og indfrielse i øre.
+- **Første handling** · Knyt tilbud til møller og partier i det faste fragtscenarie.
+- **Seneste test** · npm test -- ledger (7 bestået) og typecheck. 3.650 DKK disponible, konstante kontanter, overtræk, dobbelt indfrielse og overløb kontrolleret.
 - **Åbne deltrin eller blokeringer** · Ingen.
 - **Næste spilbare mål** · B07 giver den første gennemførte fragt.
